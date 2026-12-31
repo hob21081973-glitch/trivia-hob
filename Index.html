@@ -1,0 +1,29 @@
+from pathlib import Path
+
+path = Path("/mnt/data/trivia_nova.html")
+html = path.read_text(encoding="utf-8")
+
+html = html.replace(
+'''<div class="game-top"><button class="secondary" id="quitBtn">← Salir</button><span class="pill" id="gamePlayer">Jugador</span><span class="timer" id="timer">00:12</span></div>''',
+'''<div class="game-top"><button class="secondary" id="quitBtn">← Salir</button><span class="pill" id="gamePlayer">Jugador</span><div style="display:flex;align-items:center;gap:10px"><span class="timer" id="timer">00:12</span><button class="primary" id="timerStartBtn" style="padding:10px 14px;font-size:.85rem">▶ Iniciar cronómetro</button></div></div>'''
+)
+
+html = html.replace(
+'''function loadQuestion(){clearInterval(timer);locked=false;remaining=seconds;const q=questions[index];''',
+'''function loadQuestion(){clearInterval(timer);timer=null;locked=false;remaining=seconds;const q=questions[index];'''
+)
+html = html.replace(
+'''updateTimer();timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);answer(-1,true)}},1000)}''',
+'''updateTimer();$("timerStartBtn").disabled=false;$("timerStartBtn").textContent="▶ Iniciar cronómetro";$("timerStartBtn").style.opacity="1"}'''
+)
+html = html.replace(
+'''function updateTimer(){$("timer").textContent="00:"+String(Math.max(0,remaining)).padStart(2,"0");$("timeLabel").textContent=remaining+" s";$("timer").style.color=remaining<=5?"var(--bad)":"var(--gold)"}''',
+'''function updateTimer(){$("timer").textContent="00:"+String(Math.max(0,remaining)).padStart(2,"0");$("timeLabel").textContent=remaining+" s";$("timer").style.color=remaining<=5?"var(--bad)":"var(--gold)"}\nfunction startTimer(){if(locked||timer)return;$("timerStartBtn").disabled=true;$("timerStartBtn").textContent="⏳ Cronómetro activo";$("timerStartBtn").style.opacity=".65";beep(600);timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);timer=null;answer(-1,true)}},1000)}'''
+)
+html = html.replace(
+'''$("startBtn").onclick=begin;$("leaderBtn").onclick=openBoard;''',
+'''$("startBtn").onclick=begin;$("timerStartBtn").onclick=startTimer;$("leaderBtn").onclick=openBoard;'''
+)
+
+path.write_text(html, encoding="utf-8")
+print(f"Actualizado: {path} ({path.stat().st_size:,} bytes)")
