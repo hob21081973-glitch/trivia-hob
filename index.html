@@ -1,29 +1,617 @@
-from pathlib import Path
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Express</title>
+  <style>
+    :root {
+      --bg-1: #ffecd2;
+      --bg-2: #fcb69f;
+      --card: #ffffff;
+      --texto: #2b2d42;
+      --suave: #6c757d;
+      --acento: #6c5ce7;
+      --acento-hover: #5646d1;
+      --ok-bg: #d1fae5;
+      --ok-borde: #10b981;
+      --err-bg: #fee2e2;
+      --err-borde: #ef4444;
+      --pausa-bg: #fef3c7;
+      --pausa-borde: #f59e0b;
+    }
 
-path = Path("/mnt/data/trivia_nova.html")
-html = path.read_text(encoding="utf-8")
+    * { box-sizing: border-box; }
 
-html = html.replace(
-'''<div class="game-top"><button class="secondary" id="quitBtn">← Salir</button><span class="pill" id="gamePlayer">Jugador</span><span class="timer" id="timer">00:12</span></div>''',
-'''<div class="game-top"><button class="secondary" id="quitBtn">← Salir</button><span class="pill" id="gamePlayer">Jugador</span><div style="display:flex;align-items:center;gap:10px"><span class="timer" id="timer">00:12</span><button class="primary" id="timerStartBtn" style="padding:10px 14px;font-size:.85rem">▶ Iniciar cronómetro</button></div></div>'''
-)
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--texto);
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
 
-html = html.replace(
-'''function loadQuestion(){clearInterval(timer);locked=false;remaining=seconds;const q=questions[index];''',
-'''function loadQuestion(){clearInterval(timer);timer=null;locked=false;remaining=seconds;const q=questions[index];'''
-)
-html = html.replace(
-'''updateTimer();timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);answer(-1,true)}},1000)}''',
-'''updateTimer();$("timerStartBtn").disabled=false;$("timerStartBtn").textContent="▶ Iniciar cronómetro";$("timerStartBtn").style.opacity="1"}'''
-)
-html = html.replace(
-'''function updateTimer(){$("timer").textContent="00:"+String(Math.max(0,remaining)).padStart(2,"0");$("timeLabel").textContent=remaining+" s";$("timer").style.color=remaining<=5?"var(--bad)":"var(--gold)"}''',
-'''function updateTimer(){$("timer").textContent="00:"+String(Math.max(0,remaining)).padStart(2,"0");$("timeLabel").textContent=remaining+" s";$("timer").style.color=remaining<=5?"var(--bad)":"var(--gold)"}\nfunction startTimer(){if(locked||timer)return;$("timerStartBtn").disabled=true;$("timerStartBtn").textContent="⏳ Cronómetro activo";$("timerStartBtn").style.opacity=".65";beep(600);timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);timer=null;answer(-1,true)}},1000)}'''
-)
-html = html.replace(
-'''$("startBtn").onclick=begin;$("leaderBtn").onclick=openBoard;''',
-'''$("startBtn").onclick=begin;$("timerStartBtn").onclick=startTimer;$("leaderBtn").onclick=openBoard;'''
-)
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 620px;
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 18px 40px rgba(43, 45, 66, 0.14);
+    }
 
-path.write_text(html, encoding="utf-8")
-print(f"Actualizado: {path} ({path.stat().st_size:,} bytes)")
+    .oculto { display: none !important; }
+
+    .titulo-inicio {
+      margin: 0 0 0.4rem;
+      font-size: 1.75rem;
+      text-align: center;
+    }
+
+    .subtitulo-inicio {
+      margin: 0 0 1.5rem;
+      color: var(--suave);
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .grid-categorias {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .btn-cat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 1rem 0.75rem;
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--texto);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-cat:hover {
+      border-color: var(--acento);
+      background: #f5f3ff;
+      transform: translateY(-2px);
+    }
+
+    .btn-cat .emoji {
+      font-size: 1.6rem;
+    }
+
+    .btn-cat.todas {
+      grid-column: 1 / -1;
+      background: #f1f0ff;
+      border-color: #d6d2ff;
+      color: var(--acento);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--suave);
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      background: #f1f0ff;
+      color: var(--acento);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .timer {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      min-width: 66px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer.critico {
+      background: var(--err-bg);
+      color: #b91c1c;
+      border-color: var(--err-borde);
+    }
+
+    .btn-pausa {
+      background: var(--pausa-bg);
+      color: #92400e;
+      border: 1px solid var(--pausa-borde);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-pausa:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .progreso {
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progreso-barra {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c5ce7, #ff7675);
+      transition: width 0.3s ease;
+    }
+
+    .etiqueta-cat {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--acento);
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      margin: 0 0 1.25rem;
+      font-size: 1.32rem;
+      line-height: 1.4;
+    }
+
+    .opciones {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .opciones.pausado {
+      opacity: 0.25;
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .opcion {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--texto);
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opcion:hover:not(:disabled) {
+      border-color: var(--acento);
+      background: #f5f3ff;
+      transform: translateY(-1px);
+    }
+
+    .opcion.correcta {
+      background: var(--ok-bg);
+      border-color: var(--ok-borde);
+      color: #065f46;
+    }
+
+    .opcion.incorrecta {
+      background: var(--err-bg);
+      border-color: var(--err-borde);
+      color: #991b1b;
+    }
+
+    .explicacion {
+      min-height: 1.5rem;
+      font-size: 0.95rem;
+      color: #495057;
+      background: #f8f9fa;
+      border-left: 4px solid var(--acento);
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      margin: 0.75rem 0 1.25rem;
+      display: none;
+    }
+
+    .explicacion.visible {
+      display: block;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-secundario {
+      background: #f1f3f5;
+      color: var(--texto);
+      border: none;
+      padding: 0.7rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secundario:hover {
+      background: #e9ecef;
+    }
+
+    .btn-primario {
+      background: var(--acento);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primario:hover:not(:disabled) {
+      background: var(--acento-hover);
+    }
+
+    .btn-primario:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Pantalla 1: Selector de categorías -->
+    <section id="pantallaCategorias">
+      <h1 class="titulo-inicio">Trivia Express</h1>
+      <p class="subtitulo-inicio">Elige una categoría para empezar a jugar</p>
+      <div id="gridCategorias" class="grid-categorias"></div>
+    </section>
+
+    <!-- Pantalla 2: Juego -->
+    <section id="pantallaJuego" class="oculto">
+      <div class="hud">
+        <div>
+          Pregunta <span id="num">1</span>/<span id="total">0</span>
+          &nbsp;·&nbsp;
+          <span class="badge">Puntaje: <span id="puntaje">0</span></span>
+        </div>
+        <div class="timer-box">
+          <span id="timer" class="timer">15s</span>
+          <button id="btnPausa" class="btn-pausa" type="button">Pausar</button>
+        </div>
+      </div>
+
+      <div class="progreso"><div id="barra" class="progreso-barra"></div></div>
+
+      <span id="etiquetaCat" class="etiqueta-cat"></span>
+      <h2 id="pregunta"></h2>
+      <div id="opciones" class="opciones"></div>
+      <p id="explicacion" class="explicacion"></p>
+
+      <div class="acciones">
+        <button id="btnVolver" class="btn-secundario" type="button">← Categorías</button>
+        <button id="siguiente" class="btn-primario" disabled>Siguiente</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TIEMPO_POR_PREGUNTA = 15;
+
+    const CATEGORIAS = [
+      { id: "Cultura general", emoji: "🌍" },
+      { id: "Historia", emoji: "🏛️" },
+      { id: "Deportes", emoji: "⚽" },
+      { id: "Países y capitales", emoji: "🗺️" },
+      { id: "Matemáticas", emoji: "➗" },
+      { id: "Ciencia y tecnología", emoji: "🔬" },
+      { id: "TODAS", emoji: "🎲", etiqueta: "Todas mezcladas" }
+    ];
+
+    const BANCO_PREGUNTAS = [
+      // Cultura general
+      {
+        categoria: "Cultura general",
+        texto: "¿Cuál es el océano más grande del planeta?",
+        opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"],
+        correcta: 2,
+        explicacion: "El océano Pacífico cubre aproximadamente un tercio de la superficie terrestre."
+      },
+      {
+        categoria: "Cultura general",
+        texto: "¿Cuántos días tiene un año bisiesto?",
+        opciones: ["364", "365", "366", "367"],
+        correcta: 2,
+        explicacion: "Los años bisiestos añaden el 29 de febrero, sumando 366 días."
+      },
+      // Historia
+      {
+        categoria: "Historia",
+        texto: "¿En qué año llegó el ser humano a la Luna por primera vez?",
+        opciones: ["1965", "1969", "1972", "1959"],
+        correcta: 1,
+        explicacion: "La misión Apolo 11 aterrizó en la Luna el 20 de julio de 1969."
+      },
+      {
+        categoria: "Historia",
+        texto: "¿Qué civilización antigua construyó Machu Picchu?",
+        opciones: ["Maya", "Azteca", "Inca", "Olmeca"],
+        correcta: 2,
+        explicacion: "Machu Picchu fue construida por el Imperio inca en el siglo XV."
+      },
+      // Deportes
+      {
+        categoria: "Deportes",
+        texto: "¿Cuántos jugadores por equipo hay en la cancha en un partido de fútbol?",
+        opciones: ["9", "10", "11", "12"],
+        correcta: 2,
+        explicacion: "Cada equipo juega con 11 futbolistas en el terreno, incluido el portero."
+      },
+      {
+        categoria: "Deportes",
+        texto: "¿Cada cuántos años se celebran los Juegos Olímpicos de verano?",
+        opciones: ["Cada 2 años", "Cada 3 años", "Cada 4 años", "Cada 5 años"],
+        correcta: 2,
+        explicacion: "Los Juegos Olímpicos modernos se realizan cada cuatro años."
+      },
+      // Países y capitales
+      {
+        categoria: "Países y capitales",
+        texto: "¿Cuál es la capital de Canadá?",
+        opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"],
+        correcta: 2,
+        explicacion: "Aunque Toronto es más grande, la capital de Canadá es Ottawa."
+      },
+      {
+        categoria: "Países y capitales",
+        texto: "¿Cuál es la capital de Japón?",
+        opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"],
+        correcta: 2,
+        explicacion: "Tokio es la capital de Japón desde 1868."
+      },
+      // Matemáticas
+      {
+        categoria: "Matemáticas",
+        texto: "¿Cuánto es 12 × 8?",
+        opciones: ["84", "96", "98", "104"],
+        correcta: 1,
+        explicacion: "12 multiplicado por 8 da como resultado 96."
+      },
+      {
+        categoria: "Matemáticas",
+        texto: "¿Cuál es la raíz cuadrada de 144?",
+        opciones: ["10", "11", "12", "14"],
+        correcta: 2,
+        explicacion: "12 × 12 = 144, por lo tanto su raíz cuadrada es 12."
+      },
+      // Ciencia y tecnología
+      {
+        categoria: "Ciencia y tecnología",
+        texto: "¿Qué planeta es conocido como el 'planeta rojo'?",
+        opciones: ["Venus", "Marte", "Júpiter", "Mercurio"],
+        correcta: 1,
+        explicacion: "Marte tiene ese tono rojizo por el óxido de hierro en su superficie."
+      },
+      {
+        categoria: "Ciencia y tecnología",
+        texto: "¿Qué etiqueta HTML define un enlace?",
+        opciones: ["<div>", "<a>", "<link>", "<href>"],
+        correcta: 1,
+        explicacion: "La etiqueta <a> (anchor) crea hipervínculos."
+      }
+    ];
+
+    let preguntasActuales = [];
+    let indice = 0;
+    let puntaje = 0;
+    let respondido = false;
+    let tiempo = TIEMPO_POR_PREGUNTA;
+    let pausado = false;
+    let intervalo = null;
+
+    const $pantallaCategorias = document.getElementById("pantallaCategorias");
+    const $pantallaJuego = document.getElementById("pantallaJuego");
+    const $gridCategorias = document.getElementById("gridCategorias");
+    const $etiquetaCat = document.getElementById("etiquetaCat");
+    const $pregunta = document.getElementById("pregunta");
+    const $opciones = document.getElementById("opciones");
+    const $puntaje = document.getElementById("puntaje");
+    const $num = document.getElementById("num");
+    const $total = document.getElementById("total");
+    const $explicacion = document.getElementById("explicacion");
+    const $siguiente = document.getElementById("siguiente");
+    const $btnVolver = document.getElementById("btnVolver");
+    const $timer = document.getElementById("timer");
+    const $btnPausa = document.getElementById("btnPausa");
+    const $barra = document.getElementById("barra");
+
+    function mezclar(lista) {
+      return [...lista].sort(() => Math.random() - 0.5);
+    }
+
+    function renderMenuCategorias() {
+      $gridCategorias.innerHTML = "";
+      CATEGORIAS.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-cat" + (cat.id === "TODAS" ? " todas" : "");
+        btn.innerHTML = `<span class="emoji">${cat.emoji}</span><span>${cat.etiqueta || cat.id}</span>`;
+        btn.onclick = () => iniciarCategoria(cat.id);
+        $gridCategorias.appendChild(btn);
+      });
+    }
+
+    function iniciarCategoria(catId) {
+      preguntasActuales = catId === "TODAS"
+        ? mezclar(BANCO_PREGUNTAS)
+        : mezclar(BANCO_PREGUNTAS.filter((p) => p.categoria === catId));
+
+      indice = 0;
+      puntaje = 0;
+      $puntaje.textContent = puntaje;
+      $total.textContent = preguntasActuales.length;
+      $siguiente.style.display = "inline-block";
+
+      $pantallaCategorias.classList.add("oculto");
+      $pantallaJuego.classList.remove("oculto");
+      renderPregunta();
+    }
+
+    function volverAlMenu() {
+      detenerCronometro();
+      $pantallaJuego.classList.add("oculto");
+      $pantallaCategorias.classList.remove("oculto");
+    }
+
+    function actualizarTimerUI() {
+      $timer.textContent = `${tiempo}s`;
+      $timer.classList.toggle("critico", tiempo <= 5);
+    }
+
+    function detenerCronometro() {
+      clearInterval(intervalo);
+      intervalo = null;
+    }
+
+    function iniciarCronometro() {
+      detenerCronometro();
+      intervalo = setInterval(() => {
+        if (pausado || respondido) return;
+        tiempo--;
+        actualizarTimerUI();
+        if (tiempo <= 0) tiempoAgotado();
+      }, 1000);
+    }
+
+    function tiempoAgotado() {
+      detenerCronometro();
+      respondido = true;
+      $btnPausa.disabled = true;
+      const actual = preguntasActuales[indice];
+      [...$opciones.children].forEach((b, i) => {
+        b.disabled = true;
+        if (i === actual.correcta) b.classList.add("correcta");
+      });
+      $explicacion.textContent = `Tiempo agotado. ${actual.explicacion}`;
+      $explicacion.classList.add("visible");
+      $siguiente.disabled = false;
+    }
+
+    function renderPregunta() {
+      respondido = false;
+      pausado = false;
+      tiempo = TIEMPO_POR_PREGUNTA;
+      $opciones.classList.remove("pausado");
+      $btnPausa.textContent = "Pausar";
+      $btnPausa.disabled = false;
+      $siguiente.disabled = true;
+      $explicacion.textContent = "";
+      $explicacion.classList.remove("visible");
+
+      const actual = preguntasActuales[indice];
+      $num.textContent = indice + 1;
+      $barra.style.width = `${((indice + 1) / preguntasActuales.length) * 100}%`;
+      $etiquetaCat.textContent = actual.categoria;
+      $pregunta.textContent = actual.texto;
+      $opciones.innerHTML = "";
+
+      actual.opciones.forEach((txt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opcion";
+        btn.textContent = txt;
+        btn.onclick = () => evaluar(i, btn);
+        $opciones.appendChild(btn);
+      });
+
+      actualizarTimerUI();
+      iniciarCronometro();
+    }
+
+    function evaluar(seleccion, btn) {
+      if (respondido || pausado) return;
+      respondido = true;
+      detenerCronometro();
+      $btnPausa.disabled = true;
+
+      const actual = preguntasActuales[indice];
+      [...$opciones.children].forEach((b, i) => {
+        b.disabled = true;
+        if (i === actual.correcta) b.classList.add("correcta");
+      });
+
+      if (seleccion === actual.correcta) {
+        puntaje += 10 + tiempo;
+        $puntaje.textContent = puntaje;
+      } else {
+        btn.classList.add("incorrecta");
+      }
+
+      $explicacion.textContent = actual.explicacion;
+      $explicacion.classList.add("visible");
+      $siguiente.disabled = false;
+    }
+
+    $btnPausa.onclick = () => {
+      if (respondido) return;
+      pausado = !pausado;
+      $btnPausa.textContent = pausado ? "Reanudar" : "Pausar";
+      $opciones.classList.toggle("pausado", pausado);
+    };
+
+    $btnVolver.onclick = volverAlMenu;
+
+    $siguiente.onclick = () => {
+      indice++;
+      if (indice < preguntasActuales.length) {
+        renderPregunta();
+      } else {
+        detenerCronometro();
+        $btnPausa.disabled = true;
+        $etiquetaCat.textContent = "Fin de la partida";
+        $pregunta.textContent = `¡Terminaste! Puntaje final: ${puntaje}`;
+        $opciones.innerHTML = "";
+        const btnOtra = document.createElement("button");
+        btnOtra.className = "btn-primario";
+        btnOtra.textContent = "Elegir otra categoría";
+        btnOtra.onclick = volverAlMenu;
+        $opciones.appendChild(btnOtra);
+        $explicacion.classList.remove("visible");
+        $siguiente.style.display = "none";
+      }
+    };
+
+    renderMenuCategorias();
+  </script>
+</body>
+</html>
