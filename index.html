@@ -19,6 +19,8 @@
       --err-borde: #ef4444;
       --pausa-bg: #fef3c7;
       --pausa-borde: #f59e0b;
+      --aviso-bg: #eef2ff;
+      --aviso-borde: #818cf8;
     }
 
     * { box-sizing: border-box; }
@@ -37,7 +39,7 @@
     .card {
       background: var(--card);
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       border-radius: 20px;
       padding: 1.75rem;
       box-shadow: 0 18px 40px rgba(43, 45, 66, 0.14);
@@ -46,21 +48,32 @@
     .oculto { display: none !important; }
 
     .titulo-inicio {
-      margin: 0 0 0.4rem;
+      margin: 0 0 0.35rem;
       font-size: 1.75rem;
       text-align: center;
     }
 
     .subtitulo-inicio {
-      margin: 0 0 1.5rem;
+      margin: 0 0 1rem;
       color: var(--suave);
       text-align: center;
-      font-size: 1rem;
+      font-size: 0.98rem;
+    }
+
+    .aviso-fuente {
+      background: var(--aviso-bg);
+      border: 1px solid var(--aviso-borde);
+      color: #3730a3;
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.88rem;
+      margin-bottom: 1.15rem;
+      text-align: center;
     }
 
     .grid-categorias {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 0.75rem;
     }
 
@@ -80,15 +93,18 @@
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .btn-cat:hover {
+    .btn-cat:hover:not(:disabled) {
       border-color: var(--acento);
       background: #f5f3ff;
       transform: translateY(-2px);
     }
 
-    .btn-cat .emoji {
-      font-size: 1.6rem;
+    .btn-cat:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
+
+    .btn-cat .emoji { font-size: 1.6rem; }
 
     .btn-cat.todas {
       grid-column: 1 / -1;
@@ -150,10 +166,6 @@
       cursor: pointer;
     }
 
-    .btn-pausa:hover:not(:disabled) {
-      filter: brightness(0.96);
-    }
-
     .progreso {
       height: 8px;
       background: #e9ecef;
@@ -169,14 +181,27 @@
       transition: width 0.3s ease;
     }
 
-    .etiqueta-cat {
-      display: inline-block;
+    .meta-pregunta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
       font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--acento);
-      margin-bottom: 0.4rem;
+    }
+
+    .fuente-tag {
+      background: #f3f4f6;
+      color: #4b5563;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      text-transform: none;
+      letter-spacing: 0;
     }
 
     h2 {
@@ -241,9 +266,7 @@
       display: none;
     }
 
-    .explicacion.visible {
-      display: block;
-    }
+    .explicacion.visible { display: block; }
 
     .acciones {
       display: flex;
@@ -263,10 +286,6 @@
       cursor: pointer;
     }
 
-    .btn-secundario:hover {
-      background: #e9ecef;
-    }
-
     .btn-primario {
       background: var(--acento);
       color: #fff;
@@ -276,11 +295,6 @@
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .btn-primario:hover:not(:disabled) {
-      background: var(--acento-hover);
     }
 
     .btn-primario:disabled {
@@ -291,18 +305,17 @@
 </head>
 <body>
   <main class="card">
-    <!-- Pantalla 1: Selector de categorías -->
     <section id="pantallaCategorias">
       <h1 class="titulo-inicio">Trivia Express</h1>
-      <p class="subtitulo-inicio">Elige una categoría para empezar a jugar</p>
+      <p class="subtitulo-inicio">Rondas de 10 preguntas aleatorias · Elige tu categoría</p>
+      <div id="avisoFuente" class="aviso-fuente oculto"></div>
       <div id="gridCategorias" class="grid-categorias"></div>
     </section>
 
-    <!-- Pantalla 2: Juego -->
     <section id="pantallaJuego" class="oculto">
       <div class="hud">
         <div>
-          Pregunta <span id="num">1</span>/<span id="total">0</span>
+          Pregunta <span id="num">1</span>/<span id="total">10</span>
           &nbsp;·&nbsp;
           <span class="badge">Puntaje: <span id="puntaje">0</span></span>
         </div>
@@ -314,7 +327,10 @@
 
       <div class="progreso"><div id="barra" class="progreso-barra"></div></div>
 
-      <span id="etiquetaCat" class="etiqueta-cat"></span>
+      <div class="meta-pregunta">
+        <span id="etiquetaCat"></span>
+        <span id="fuenteTag" class="fuente-tag">JSON</span>
+      </div>
       <h2 id="pregunta"></h2>
       <div id="opciones" class="opciones"></div>
       <p id="explicacion" class="explicacion"></p>
@@ -328,122 +344,62 @@
 
   <script>
     const TIEMPO_POR_PREGUNTA = 15;
+    const PREGUNTAS_POR_RONDA = 10;
 
-    const CATEGORIAS = [
-      { id: "Cultura general", emoji: "🌍" },
-      { id: "Historia", emoji: "🏛️" },
-      { id: "Deportes", emoji: "⚽" },
-      { id: "Países y capitales", emoji: "🗺️" },
-      { id: "Matemáticas", emoji: "➗" },
-      { id: "Ciencia y tecnología", emoji: "🔬" },
-      { id: "TODAS", emoji: "🎲", etiqueta: "Todas mezcladas" }
-    ];
+    const ARCHIVOS_CATEGORIA = {
+      "Cultura general": { emoji: "🌍", archivo: "./data/cultura-general.json" },
+      "Historia": { emoji: "🏛️", archivo: "./data/historia.json" },
+      "Deportes": { emoji: "⚽", archivo: "./data/deportes.json" },
+      "Países y capitales": { emoji: "🗺️", archivo: "./data/paises-capitales.json" },
+      "Matemáticas": { emoji: "➗", archivo: "./data/matematicas.json" },
+      "Ciencia y tecnología": { emoji: "🔬", archivo: "./data/ciencia-tecnologia.json" }
+    };
 
-    const BANCO_PREGUNTAS = [
-      // Cultura general
-      {
-        categoria: "Cultura general",
-        texto: "¿Cuál es el océano más grande del planeta?",
-        opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"],
-        correcta: 2,
-        explicacion: "El océano Pacífico cubre aproximadamente un tercio de la superficie terrestre."
-      },
-      {
-        categoria: "Cultura general",
-        texto: "¿Cuántos días tiene un año bisiesto?",
-        opciones: ["364", "365", "366", "367"],
-        correcta: 2,
-        explicacion: "Los años bisiestos añaden el 29 de febrero, sumando 366 días."
-      },
-      // Historia
-      {
-        categoria: "Historia",
-        texto: "¿En qué año llegó el ser humano a la Luna por primera vez?",
-        opciones: ["1965", "1969", "1972", "1959"],
-        correcta: 1,
-        explicacion: "La misión Apolo 11 aterrizó en la Luna el 20 de julio de 1969."
-      },
-      {
-        categoria: "Historia",
-        texto: "¿Qué civilización antigua construyó Machu Picchu?",
-        opciones: ["Maya", "Azteca", "Inca", "Olmeca"],
-        correcta: 2,
-        explicacion: "Machu Picchu fue construida por el Imperio inca en el siglo XV."
-      },
-      // Deportes
-      {
-        categoria: "Deportes",
-        texto: "¿Cuántos jugadores por equipo hay en la cancha en un partido de fútbol?",
-        opciones: ["9", "10", "11", "12"],
-        correcta: 2,
-        explicacion: "Cada equipo juega con 11 futbolistas en el terreno, incluido el portero."
-      },
-      {
-        categoria: "Deportes",
-        texto: "¿Cada cuántos años se celebran los Juegos Olímpicos de verano?",
-        opciones: ["Cada 2 años", "Cada 3 años", "Cada 4 años", "Cada 5 años"],
-        correcta: 2,
-        explicacion: "Los Juegos Olímpicos modernos se realizan cada cuatro años."
-      },
-      // Países y capitales
-      {
-        categoria: "Países y capitales",
-        texto: "¿Cuál es la capital de Canadá?",
-        opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"],
-        correcta: 2,
-        explicacion: "Aunque Toronto es más grande, la capital de Canadá es Ottawa."
-      },
-      {
-        categoria: "Países y capitales",
-        texto: "¿Cuál es la capital de Japón?",
-        opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"],
-        correcta: 2,
-        explicacion: "Tokio es la capital de Japón desde 1868."
-      },
-      // Matemáticas
-      {
-        categoria: "Matemáticas",
-        texto: "¿Cuánto es 12 × 8?",
-        opciones: ["84", "96", "98", "104"],
-        correcta: 1,
-        explicacion: "12 multiplicado por 8 da como resultado 96."
-      },
-      {
-        categoria: "Matemáticas",
-        texto: "¿Cuál es la raíz cuadrada de 144?",
-        opciones: ["10", "11", "12", "14"],
-        correcta: 2,
-        explicacion: "12 × 12 = 144, por lo tanto su raíz cuadrada es 12."
-      },
-      // Ciencia y tecnología
-      {
-        categoria: "Ciencia y tecnología",
-        texto: "¿Qué planeta es conocido como el 'planeta rojo'?",
-        opciones: ["Venus", "Marte", "Júpiter", "Mercurio"],
-        correcta: 1,
-        explicacion: "Marte tiene ese tono rojizo por el óxido de hierro en su superficie."
-      },
-      {
-        categoria: "Ciencia y tecnología",
-        texto: "¿Qué etiqueta HTML define un enlace?",
-        opciones: ["<div>", "<a>", "<link>", "<href>"],
-        correcta: 1,
-        explicacion: "La etiqueta <a> (anchor) crea hipervínculos."
-      }
-    ];
+    // Respaldo local mínimo para que el juego funcione sin servidor o si falta algún JSON
+    const BANCO_RESPALDO = {
+      "Cultura general": [
+        { texto: "¿Cuál es el océano más grande del planeta?", opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"], correcta: 2, explicacion: "El Pacífico cubre cerca de un tercio de la Tierra." },
+        { texto: "¿Cuántos días tiene un año bisiesto?", opciones: ["364", "365", "366", "367"], correcta: 2, explicacion: "Añade el 29 de febrero." },
+        { texto: "¿Qué idioma es el más hablado como lengua materna?", opciones: ["Inglés", "Español", "Chino mandarín", "Hindi"], correcta: 2, explicacion: "El chino mandarín lidera por hablantes nativos." }
+      ],
+      "Historia": [
+        { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: ["1965", "1969", "1972", "1959"], correcta: 1, explicacion: "Apolo 11 alunizó en julio de 1969." },
+        { texto: "¿Qué civilización construyó Machu Picchu?", opciones: ["Maya", "Azteca", "Inca", "Olmeca"], correcta: 2, explicacion: "Fue obra del Imperio inca." },
+        { texto: "¿En qué siglo cayó el Muro de Berlín?", opciones: ["XIX", "XX", "XXI", "XVIII"], correcta: 1, explicacion: "Cayó en 1989, en el siglo XX." }
+      ],
+      "Deportes": [
+        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", opciones: ["9", "10", "11", "12"], correcta: 2, explicacion: "Son 11 jugadores por bando." },
+        { texto: "¿Cada cuántos años son los Juegos Olímpicos de verano?", opciones: ["2", "3", "4", "5"], correcta: 2, explicacion: "Se celebran cada 4 años." },
+        { texto: "¿En qué deporte destaca la palabra 'ace'?", opciones: ["Golf", "Tenis", "Ciclismo", "Natación"], correcta: 1, explicacion: "Un saque directo sin respuesta en tenis." }
+      ],
+      "Países y capitales": [
+        { texto: "¿Cuál es la capital de Canadá?", opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"], correcta: 2, explicacion: "La capital oficial es Ottawa." },
+        { texto: "¿Cuál es la capital de Japón?", opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"], correcta: 2, explicacion: "Tokio es la capital japonesa." },
+        { texto: "¿Cuál es la capital de Australia?", opciones: ["Sídney", "Melbourne", "Canberra", "Perth"], correcta: 2, explicacion: "Canberra fue diseñada como capital." }
+      ],
+      "Matemáticas": [
+        { texto: "¿Cuánto es 12 × 8?", opciones: ["84", "96", "98", "104"], correcta: 1, explicacion: "12 × 8 = 96." },
+        { texto: "¿Cuál es la raíz cuadrada de 144?", opciones: ["10", "11", "12", "14"], correcta: 2, explicacion: "12 × 12 = 144." },
+        { texto: "¿Cuánto suman los ángulos interiores de un triángulo?", opciones: ["90°", "180°", "270°", "360°"], correcta: 1, explicacion: "Siempre suman 180° en geometría euclidiana." }
+      ],
+      "Ciencia y tecnología": [
+        { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Marte", "Júpiter", "Mercurio"], correcta: 1, explicacion: "Por el óxido de hierro en su superficie." },
+        { texto: "¿Qué etiqueta HTML define un enlace?", opciones: ["<div>", "<a>", "<link>", "<href>"], correcta: 1, explicacion: "La etiqueta <a> crea hipervínculos." },
+        { texto: "¿Cuál es el símbolo químico del oro?", opciones: ["Ag", "Au", "Fe", "Gd"], correcta: 1, explicacion: "Viene del latín aurum." }
+      ]
+    };
 
-    let preguntasActuales = [];
-    let indice = 0;
-    let puntaje = 0;
-    let respondido = false;
-    let tiempo = TIEMPO_POR_PREGUNTA;
-    let pausado = false;
-    let intervalo = null;
+    const cacheJSON = new Map();
+    let preguntasRonda = [];
+    let indice = 0, puntaje = 0, respondido = false, pausado = false;
+    let tiempo = TIEMPO_POR_PREGUNTA, intervalo = null;
 
     const $pantallaCategorias = document.getElementById("pantallaCategorias");
     const $pantallaJuego = document.getElementById("pantallaJuego");
     const $gridCategorias = document.getElementById("gridCategorias");
+    const $avisoFuente = document.getElementById("avisoFuente");
     const $etiquetaCat = document.getElementById("etiquetaCat");
+    const $fuenteTag = document.getElementById("fuenteTag");
     const $pregunta = document.getElementById("pregunta");
     const $opciones = document.getElementById("opciones");
     const $puntaje = document.getElementById("puntaje");
@@ -456,31 +412,91 @@
     const $btnPausa = document.getElementById("btnPausa");
     const $barra = document.getElementById("barra");
 
-    function mezclar(lista) {
-      return [...lista].sort(() => Math.random() - 0.5);
+    function barajar(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
     }
 
-    function renderMenuCategorias() {
-      $gridCategorias.innerHTML = "";
-      CATEGORIAS.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-cat" + (cat.id === "TODAS" ? " todas" : "");
-        btn.innerHTML = `<span class="emoji">${cat.emoji}</span><span>${cat.etiqueta || cat.id}</span>`;
-        btn.onclick = () => iniciarCategoria(cat.id);
-        $gridCategorias.appendChild(btn);
-      });
+    function prepararPregunta(item, categoria, origen) {
+      const pares = item.opciones.map((texto, idx) => ({
+        texto,
+        esCorrecta: idx === item.correcta
+      }));
+      const mezcladas = barajar(pares);
+      return {
+        categoria: item.categoria || categoria,
+        origen,
+        texto: item.texto,
+        opciones: mezcladas.map((o) => o.texto),
+        correcta: mezcladas.findIndex((o) => o.esCorrecta),
+        explicacion: item.explicacion || ""
+      };
     }
 
-    function iniciarCategoria(catId) {
-      preguntasActuales = catId === "TODAS"
-        ? mezclar(BANCO_PREGUNTAS)
-        : mezclar(BANCO_PREGUNTAS.filter((p) => p.categoria === catId));
+    async function obtenerCategoria(catId) {
+      if (cacheJSON.has(catId)) return cacheJSON.get(catId);
 
+      const meta = ARCHIVOS_CATEGORIA[catId];
+      try {
+        const resp = await fetch(meta.archivo, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const lista = Array.isArray(data) ? data : data.preguntas;
+        if (!Array.isArray(lista) || lista.length === 0) throw new Error("JSON vacío");
+        const resultado = { items: lista, origen: "JSON" };
+        cacheJSON.set(catId, resultado);
+        return resultado;
+      } catch {
+        const resultado = { items: BANCO_RESPALDO[catId] || [], origen: "Respaldo local" };
+        cacheJSON.set(catId, resultado);
+        return resultado;
+      }
+    }
+
+    function mostrarAviso(texto) {
+      $avisoFuente.textContent = texto;
+      $avisoFuente.classList.remove("oculto");
+    }
+
+    function setBotonesBloqueados(bloqueado) {
+      [...$gridCategorias.querySelectorAll("button")].forEach((b) => (b.disabled = bloqueado));
+    }
+
+    async function iniciarRonda(catId) {
+      setBotonesBloqueados(true);
+      let pool = [];
+      let huboFallback = false;
+
+      if (catId === "TODAS") {
+        const cats = Object.keys(ARCHIVOS_CATEGORIA);
+        const resultados = await Promise.all(cats.map((c) => obtenerCategoria(c)));
+        resultados.forEach((res, i) => {
+          if (res.origen !== "JSON") huboFallback = true;
+          res.items.forEach((item) => pool.push(prepararPregunta(item, cats[i], res.origen)));
+        });
+      } else {
+        const res = await obtenerCategoria(catId);
+        if (res.origen !== "JSON") huboFallback = true;
+        pool = res.items.map((item) => prepararPregunta(item, catId, res.origen));
+      }
+
+      setBotonesBloqueados(false);
+
+      if (huboFallback) {
+        mostrarAviso("No se encontraron todos los archivos ./data/*.json (o estás en file://). Se activó el respaldo local.");
+      } else {
+        $avisoFuente.classList.add("oculto");
+      }
+
+      preguntasRonda = barajar(pool).slice(0, PREGUNTAS_POR_RONDA);
       indice = 0;
       puntaje = 0;
-      $puntaje.textContent = puntaje;
-      $total.textContent = preguntasActuales.length;
+      $puntaje.textContent = "0";
+      $total.textContent = String(preguntasRonda.length);
       $siguiente.style.display = "inline-block";
 
       $pantallaCategorias.classList.add("oculto");
@@ -488,10 +504,23 @@
       renderPregunta();
     }
 
-    function volverAlMenu() {
-      detenerCronometro();
-      $pantallaJuego.classList.add("oculto");
-      $pantallaCategorias.classList.remove("oculto");
+    function renderMenu() {
+      $gridCategorias.innerHTML = "";
+      Object.entries(ARCHIVOS_CATEGORIA).forEach(([id, cfg]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-cat";
+        btn.innerHTML = `<span class="emoji">${cfg.emoji}</span><span>${id}</span>`;
+        btn.onclick = () => iniciarRonda(id);
+        $gridCategorias.appendChild(btn);
+      });
+
+      const btnTodas = document.createElement("button");
+      btnTodas.type = "button";
+      btnTodas.className = "btn-cat todas";
+      btnTodas.innerHTML = `<span class="emoji">🎲</span><span>Todas mezcladas (10 al azar)</span>`;
+      btnTodas.onclick = () => iniciarRonda("TODAS");
+      $gridCategorias.appendChild(btnTodas);
     }
 
     function actualizarTimerUI() {
@@ -518,7 +547,7 @@
       detenerCronometro();
       respondido = true;
       $btnPausa.disabled = true;
-      const actual = preguntasActuales[indice];
+      const actual = preguntasRonda[indice];
       [...$opciones.children].forEach((b, i) => {
         b.disabled = true;
         if (i === actual.correcta) b.classList.add("correcta");
@@ -539,10 +568,11 @@
       $explicacion.textContent = "";
       $explicacion.classList.remove("visible");
 
-      const actual = preguntasActuales[indice];
-      $num.textContent = indice + 1;
-      $barra.style.width = `${((indice + 1) / preguntasActuales.length) * 100}%`;
+      const actual = preguntasRonda[indice];
+      $num.textContent = String(indice + 1);
+      $barra.style.width = `${((indice + 1) / preguntasRonda.length) * 100}%`;
       $etiquetaCat.textContent = actual.categoria;
+      $fuenteTag.textContent = actual.origen;
       $pregunta.textContent = actual.texto;
       $opciones.innerHTML = "";
 
@@ -564,7 +594,7 @@
       detenerCronometro();
       $btnPausa.disabled = true;
 
-      const actual = preguntasActuales[indice];
+      const actual = preguntasRonda[indice];
       [...$opciones.children].forEach((b, i) => {
         b.disabled = true;
         if (i === actual.correcta) b.classList.add("correcta");
@@ -572,7 +602,7 @@
 
       if (seleccion === actual.correcta) {
         puntaje += 10 + tiempo;
-        $puntaje.textContent = puntaje;
+        $puntaje.textContent = String(puntaje);
       } else {
         btn.classList.add("incorrecta");
       }
@@ -580,6 +610,12 @@
       $explicacion.textContent = actual.explicacion;
       $explicacion.classList.add("visible");
       $siguiente.disabled = false;
+    }
+
+    function volverAlMenu() {
+      detenerCronometro();
+      $pantallaJuego.classList.add("oculto");
+      $pantallaCategorias.classList.remove("oculto");
     }
 
     $btnPausa.onclick = () => {
@@ -593,12 +629,12 @@
 
     $siguiente.onclick = () => {
       indice++;
-      if (indice < preguntasActuales.length) {
+      if (indice < preguntasRonda.length) {
         renderPregunta();
       } else {
         detenerCronometro();
         $btnPausa.disabled = true;
-        $etiquetaCat.textContent = "Fin de la partida";
+        $etiquetaCat.textContent = "Fin de la ronda";
         $pregunta.textContent = `¡Terminaste! Puntaje final: ${puntaje}`;
         $opciones.innerHTML = "";
         const btnOtra = document.createElement("button");
@@ -611,7 +647,7 @@
       }
     };
 
-    renderMenuCategorias();
+    renderMenu();
   </script>
 </body>
 </html>
