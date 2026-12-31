@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trivia Express · Modo Maratón</title>
+  <title>Trivia Express · Maratón Escolar</title>
   <style>
     :root {
       --bg-1: #ffecd2;
@@ -271,8 +271,8 @@
 <body>
   <main class="card">
     <section id="pantallaCategorias">
-      <h1 class="titulo-inicio">Trivia Express · Maratón</h1>
-      <p class="subtitulo-inicio">Mínimo 100 preguntas por partida · Elige tu categoría</p>
+      <h1 class="titulo-inicio">Trivia Express · Maratón Escolar</h1>
+      <p class="subtitulo-inicio">Mínimo 100 preguntas por partida · Elige una categoría</p>
       <div id="avisoFuente" class="aviso-fuente oculto"></div>
       <div id="gridCategorias" class="grid-categorias"></div>
     </section>
@@ -320,34 +320,52 @@
       "Deportes": { emoji: "⚽", archivo: "./data/deportes.json" },
       "Países y capitales": { emoji: "🗺️", archivo: "./data/paises-capitales.json" },
       "Matemáticas": { emoji: "➗", archivo: "./data/matematicas.json" },
-      "Ciencia y tecnología": { emoji: "🔬", archivo: "./data/ciencia-tecnologia.json" }
+      "Ciencia y tecnología": { emoji: "🔬", archivo: "./data/ciencia-tecnologia.json" },
+      "Antónimos y sinónimos": { emoji: "🔤", archivo: "./data/antonimos-sinonimos.json" },
+      "Biblia": { emoji: "📖", archivo: "./data/biblia.json" }
     };
 
     const BANCO_RESPALDO = {
       "Cultura general": [
-        { texto: "¿Cuál es el océano más grande del planeta?", opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"], correcta: 2, explicacion: "El Pacífico cubre cerca de un tercio de la Tierra." },
-        { texto: "¿Cuántos días tiene un año bisiesto?", opciones: ["364", "365", "366", "367"], correcta: 2, explicacion: "Añade el 29 de febrero." },
-        { texto: "¿Qué idioma es el más hablado como lengua materna?", opciones: ["Inglés", "Español", "Chino mandarín", "Hindi"], correcta: 2, explicacion: "El chino mandarín lidera por hablantes nativos." }
+        { texto: "¿Cuál es el océano más grande del planeta?", opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"], correcta: 2, explicacion: "El Pacífico es el océano más grande de la Tierra." },
+        { texto: "¿Cuántos días tiene un año bisiesto?", opciones: ["364", "365", "366", "367"], correcta: 2, explicacion: "Tiene 366 días porque incluye el 29 de febrero." },
+        { texto: "¿Qué color resulta al mezclar azul y amarillo?", opciones: ["Verde", "Morado", "Naranja", "Café"], correcta: 0, explicacion: "Azul + amarillo forman verde." }
       ],
       "Historia": [
-        { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: ["1965", "1969", "1972", "1959"], correcta: 1, explicacion: "Apolo 11 alunizó en julio de 1969." },
-        { texto: "¿Qué civilización construyó Machu Picchu?", opciones: ["Maya", "Azteca", "Inca", "Olmeca"], correcta: 2, explicacion: "Fue obra del Imperio inca." },
+        { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: ["1965", "1969", "1972", "1959"], correcta: 1, explicacion: "La misión Apolo 11 llegó en julio de 1969." },
+        { texto: "¿Qué civilización construyó Machu Picchu?", opciones: ["Maya", "Azteca", "Inca", "Olmeca"], correcta: 2, explicacion: "Fue construida por el Imperio inca." },
         { texto: "¿En qué siglo cayó el Muro de Berlín?", opciones: ["XIX", "XX", "XXI", "XVIII"], correcta: 1, explicacion: "Cayó en 1989, en el siglo XX." }
       ],
       "Deportes": [
-        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", opciones: ["9", "10", "11", "12"], correcta: 2, explicacion: "Son 11 jugadores por bando." },
+        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", opciones: ["9", "10", "11", "12"], correcta: 2, explicacion: "Son 11 jugadores por equipo." },
         { texto: "¿Cada cuántos años son los Juegos Olímpicos de verano?", opciones: ["2", "3", "4", "5"], correcta: 2, explicacion: "Se celebran cada 4 años." },
-        { texto: "¿En qué deporte destaca la palabra 'ace'?", opciones: ["Golf", "Tenis", "Ciclismo", "Natación"], correcta: 1, explicacion: "Un saque directo sin respuesta en tenis." }
+        { texto: "¿En qué deporte se usa una raqueta y una pelota amarilla?", opciones: ["Golf", "Tenis", "Natación", "Ciclismo"], correcta: 1, explicacion: "Es característico del tenis." }
       ],
       "Países y capitales": [
-        { texto: "¿Cuál es la capital de Canadá?", opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"], correcta: 2, explicacion: "La capital oficial es Ottawa." },
-        { texto: "¿Cuál es la capital de Japón?", opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"], correcta: 2, explicacion: "Tokio es la capital japonesa." },
-        { texto: "¿Cuál es la capital de Australia?", opciones: ["Sídney", "Melbourne", "Canberra", "Perth"], correcta: 2, explicacion: "Canberra fue diseñada como capital." }
+        { texto: "¿Cuál es la capital de Canadá?", opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"], correcta: 2, explicacion: "La capital de Canadá es Ottawa." },
+        { texto: "¿Cuál es la capital de Japón?", opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"], correcta: 2, explicacion: "Tokio es la capital de Japón." },
+        { texto: "¿Cuál es la capital de Honduras?", opciones: ["San Pedro Sula", "Tegucigalpa", "La Ceiba", "Choluteca"], correcta: 1, explicacion: "Tegucigalpa es la capital de Honduras." }
       ],
       "Ciencia y tecnología": [
-        { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Marte", "Júpiter", "Mercurio"], correcta: 1, explicacion: "Por el óxido de hierro en su superficie." },
-        { texto: "¿Qué etiqueta HTML define un enlace?", opciones: ["<div>", "<a>", "<link>", "<href>"], correcta: 1, explicacion: "La etiqueta <a> crea hipervínculos." },
-        { texto: "¿Cuál es el símbolo químico del oro?", opciones: ["Ag", "Au", "Fe", "Gd"], correcta: 1, explicacion: "Viene del latín aurum." }
+        { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Marte", "Júpiter", "Mercurio"], correcta: 1, explicacion: "Marte se ve rojizo por el óxido de hierro en su suelo." },
+        { texto: "¿Qué órgano bombea la sangre en el cuerpo humano?", opciones: ["Pulmones", "Corazón", "Estómago", "Cerebro"], correcta: 1, explicacion: "El corazón impulsa la sangre por todo el cuerpo." },
+        { texto: "¿Cuál es el satélite natural de la Tierra?", opciones: ["Marte", "Sol", "Luna", "Venus"], correcta: 2, explicacion: "La Luna gira alrededor de la Tierra." }
+      ],
+      "Antónimos y sinónimos": [
+        { texto: "¿Cuál es un sinónimo de 'feliz'?", opciones: ["Contento", "Triste", "Enojado", "Cansado"], correcta: 0, explicacion: "Contento significa lo mismo que feliz." },
+        { texto: "¿Cuál es el antónimo de 'grande'?", opciones: ["Enorme", "Pequeño", "Alto", "Ancho"], correcta: 1, explicacion: "Pequeño es lo contrario de grande." },
+        { texto: "¿Cuál es un sinónimo de 'rápido'?", opciones: ["Lento", "Veloz", "Pesado", "Oscuro"], correcta: 1, explicacion: "Veloz significa rápido." },
+        { texto: "¿Cuál es el antónimo de 'frío'?", opciones: ["Helado", "Caliente", "Húmedo", "Suave"], correcta: 1, explicacion: "Caliente es lo opuesto a frío." },
+        { texto: "¿Cuál es un sinónimo de 'empezar'?", opciones: ["Terminar", "Iniciar", "Cerrar", "Olvidar"], correcta: 1, explicacion: "Iniciar es sinónimo de empezar." },
+        { texto: "¿Cuál es el antónimo de 'subir'?", opciones: ["Elevar", "Bajar", "Trepar", "Saltar"], correcta: 1, explicacion: "Bajar es lo contrario de subir." }
+      ],
+      "Biblia": [
+        { texto: "¿Quién construyó el arca para salvar a los animales del diluvio?", opciones: ["Moisés", "Noé", "David", "Abraham"], correcta: 1, explicacion: "Dios le pidió a Noé construir el arca (Génesis 6)." },
+        { texto: "¿En qué ciudad nació Jesús?", opciones: ["Nazaret", "Belén", "Jerusalén", "Caná"], correcta: 1, explicacion: "Jesús nació en Belén (Lucas 2)." },
+        { texto: "¿Quién venció al gigante Goliat con una honda y una piedra?", opciones: ["Saúl", "Salomón", "David", "Sansón"], correcta: 2, explicacion: "David confió en Dios y venció a Goliat (1 Samuel 17)." },
+        { texto: "¿Cuántos libros tiene el Nuevo Testamento?", opciones: ["27", "39", "66", "12"], correcta: 0, explicacion: "El Nuevo Testamento tiene 27 libros." },
+        { texto: "¿Quién abrió el Mar Rojo guiando al pueblo de Israel?", opciones: ["Josué", "Moisés", "Elías", "Pedro"], correcta: 1, explicacion: "Moisés guio al pueblo fuera de Egipto (Éxodo 14)." },
+        { texto: "¿Cuál es el primer libro de la Biblia?", opciones: ["Éxodo", "Génesis", "Salmos", "Mateo"], correcta: 1, explicacion: "Génesis relata la creación y los inicios." }
       ]
     };
 
@@ -404,7 +422,7 @@
       while (set.size < 4 && intentos < 100) {
         intentos++;
         const distractor = generadorDistractor(correcta);
-        if (distractor !== correcta && distractor !== "") {
+        if (distractor !== correcta && distractor !== "" && distractor >= 0) {
           set.add(distractor);
         }
       }
@@ -412,21 +430,49 @@
       return { opciones: lista, correcta: lista.indexOf(correcta) };
     }
 
-    function generarMatematicasUnicas(cantidad = 100) {
+    // Matemáticas escolares: sin X ni porcentajes
+    function generarMatematicasEscolares(cantidad = 100) {
       const vistas = new Set();
       const banco = [];
       let guard = 0;
 
-      while (banco.length < cantidad && guard < 5000) {
+      while (banco.length < cantidad && guard < 6000) {
         guard++;
         const tipo = randInt(0, 4);
         let item = null;
 
         if (tipo === 0) {
-          const a = randInt(6, 29);
-          const b = randInt(4, 19);
+          // Suma
+          const a = randInt(10, 199);
+          const b = randInt(5, 149);
+          const res = a + b;
+          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-15, 15));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuánto es ${a} + ${b}?`,
+            opciones,
+            correcta,
+            explicacion: `${a} + ${b} = ${res}.`
+          };
+        } else if (tipo === 1) {
+          // Resta sin negativos
+          const b = randInt(5, 95);
+          const a = b + randInt(10, 150);
+          const res = a - b;
+          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-12, 12));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuánto es ${a} - ${b}?`,
+            opciones,
+            correcta,
+            explicacion: `${a} - ${b} = ${res}.`
+          };
+        } else if (tipo === 2) {
+          // Tablas de multiplicar
+          const a = randInt(2, 12);
+          const b = randInt(2, 12);
           const res = a * b;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-18, 18));
+          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-12, 12));
           item = {
             categoria: "Matemáticas",
             texto: `¿Cuánto es ${a} × ${b}?`,
@@ -434,55 +480,44 @@
             correcta,
             explicacion: `${a} × ${b} = ${res}.`
           };
-        } else if (tipo === 1) {
-          const pcts = [10, 15, 20, 25, 40, 50, 75];
-          const pct = pcts[randInt(0, pcts.length - 1)];
-          const base = randInt(2, 20) * 20;
-          const res = (base * pct) / 100;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => Math.max(1, c + randInt(-15, 15)));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es el ${pct}% de ${base}?`,
-            opciones,
-            correcta,
-            explicacion: `(${pct} / 100) × ${base} = ${res}.`
-          };
-        } else if (tipo === 2) {
-          const base = randInt(2, 12);
-          const exp = base <= 6 ? randInt(2, 3) : 2;
-          const res = base ** exp;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => Math.max(2, c + randInt(-20, 25)));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es ${base}^${exp}?`,
-            opciones,
-            correcta,
-            explicacion: `${base} elevado a la ${exp} es ${res}.`
-          };
         } else if (tipo === 3) {
-          const a = randInt(2, 9);
-          const x = randInt(2, 15);
-          const b = randInt(1, 30);
-          const c = a * x + b;
-          const { opciones, correcta } = opcionesUnicas(x, (val) => Math.max(1, val + randInt(-4, 5)));
+          // División exacta
+          const divisor = randInt(2, 12);
+          const cociente = randInt(2, 15);
+          const dividendo = divisor * cociente;
+          const { opciones, correcta } = opcionesUnicas(cociente, (c) => c + randInt(-4, 4));
           item = {
             categoria: "Matemáticas",
-            texto: `Resuelve para x: ${a}x + ${b} = ${c}`,
+            texto: `¿Cuánto es ${dividendo} ÷ ${divisor}?`,
             opciones,
             correcta,
-            explicacion: `${a}x = ${c - b}, por lo tanto x = ${x}.`
+            explicacion: `${dividendo} ÷ ${divisor} = ${cociente}.`
           };
         } else {
-          const raiz = randInt(4, 25);
-          const num = raiz * raiz;
-          const { opciones, correcta } = opcionesUnicas(raiz, (r) => Math.max(1, r + randInt(-4, 4)));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuál es la raíz cuadrada de ${num}?`,
-            opciones,
-            correcta,
-            explicacion: `${raiz} × ${raiz} = ${num}.`
-          };
+          // Doble o mitad
+          if (randInt(0, 1) === 0) {
+            const n = randInt(6, 90);
+            const res = n * 2;
+            const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-14, 14));
+            item = {
+              categoria: "Matemáticas",
+              texto: `¿Cuál es el doble de ${n}?`,
+              opciones,
+              correcta,
+              explicacion: `El doble de ${n} es ${res}.`
+            };
+          } else {
+            const mitad = randInt(5, 75);
+            const n = mitad * 2;
+            const { opciones, correcta } = opcionesUnicas(mitad, (c) => c + randInt(-8, 8));
+            item = {
+              categoria: "Matemáticas",
+              texto: `¿Cuál es la mitad de ${n}?`,
+              opciones,
+              correcta,
+              explicacion: `La mitad de ${n} es ${mitad}.`
+            };
+          }
         }
 
         if (!item || item.opciones.length < 4) continue;
@@ -512,38 +547,26 @@
 
     async function obtenerCategoria(catId) {
       if (cacheJSON.has(catId)) return cacheJSON.get(catId);
-
-      if (catId === "Matemáticas") {
-        const meta = ARCHIVOS_CATEGORIA[catId];
-        try {
-          const resp = await fetch(meta.archivo, { cache: "no-store" });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const data = await resp.json();
-          const lista = Array.isArray(data) ? data : data.preguntas;
-          if (!Array.isArray(lista) || lista.length < MARATON_MINIMO) {
-            throw new Error("Insuficientes en JSON");
-          }
-          const resultado = { items: lista, origen: "JSON" };
-          cacheJSON.set(catId, resultado);
-          return resultado;
-        } catch {
-          const resultado = { items: generarMatematicasUnicas(MARATON_MINIMO), origen: "Generador JS" };
-          cacheJSON.set(catId, resultado);
-          return resultado;
-        }
-      }
-
       const meta = ARCHIVOS_CATEGORIA[catId];
+
       try {
         const resp = await fetch(meta.archivo, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         const lista = Array.isArray(data) ? data : data.preguntas;
         if (!Array.isArray(lista) || lista.length === 0) throw new Error("JSON vacío");
+        if (catId === "Matemáticas" && lista.length < MARATON_MINIMO) {
+          throw new Error("Insuficientes en JSON");
+        }
         const resultado = { items: lista, origen: "JSON" };
         cacheJSON.set(catId, resultado);
         return resultado;
       } catch {
+        if (catId === "Matemáticas") {
+          const resultado = { items: generarMatematicasEscolares(MARATON_MINIMO), origen: "Generador JS" };
+          cacheJSON.set(catId, resultado);
+          return resultado;
+        }
         const resultado = { items: BANCO_RESPALDO[catId] || [], origen: "Respaldo local" };
         cacheJSON.set(catId, resultado);
         return resultado;
