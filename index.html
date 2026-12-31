@@ -344,11 +344,6 @@
         { texto: "¿Cuál es la capital de Japón?", opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"], correcta: 2, explicacion: "Tokio es la capital japonesa." },
         { texto: "¿Cuál es la capital de Australia?", opciones: ["Sídney", "Melbourne", "Canberra", "Perth"], correcta: 2, explicacion: "Canberra fue diseñada como capital." }
       ],
-      "Matemáticas": [
-        { texto: "¿Cuánto es 12 × 8?", opciones: ["84", "96", "98", "104"], correcta: 1, explicacion: "12 × 8 = 96." },
-        { texto: "¿Cuál es la raíz cuadrada de 144?", opciones: ["10", "11", "12", "14"], correcta: 2, explicacion: "12 × 12 = 144." },
-        { texto: "¿Cuánto suman los ángulos interiores de un triángulo?", opciones: ["90°", "180°", "270°", "360°"], correcta: 1, explicacion: "Siempre suman 180° en geometría euclidiana." }
-      ],
       "Ciencia y tecnología": [
         { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Marte", "Júpiter", "Mercurio"], correcta: 1, explicacion: "Por el óxido de hierro en su superficie." },
         { texto: "¿Qué etiqueta HTML define un enlace?", opciones: ["<div>", "<a>", "<link>", "<href>"], correcta: 1, explicacion: "La etiqueta <a> crea hipervínculos." },
@@ -381,6 +376,19 @@
     const $btnPausa = document.getElementById("btnPausa");
     const $barra = document.getElementById("barra");
 
+    function normalizarTexto(txt) {
+      return String(txt)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, "")
+        .trim();
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
     function barajar(arr) {
       const copia = [...arr];
       for (let i = copia.length - 1; i > 0; i--) {
@@ -388,6 +396,104 @@
         [copia[i], copia[j]] = [copia[j], copia[i]];
       }
       return copia;
+    }
+
+    function opcionesUnicas(correcta, generadorDistractor) {
+      const set = new Set([correcta]);
+      let intentos = 0;
+      while (set.size < 4 && intentos < 100) {
+        intentos++;
+        const distractor = generadorDistractor(correcta);
+        if (distractor !== correcta && distractor !== "") {
+          set.add(distractor);
+        }
+      }
+      const lista = barajar([...set]);
+      return { opciones: lista, correcta: lista.indexOf(correcta) };
+    }
+
+    function generarMatematicasUnicas(cantidad = 100) {
+      const vistas = new Set();
+      const banco = [];
+      let guard = 0;
+
+      while (banco.length < cantidad && guard < 5000) {
+        guard++;
+        const tipo = randInt(0, 4);
+        let item = null;
+
+        if (tipo === 0) {
+          const a = randInt(6, 29);
+          const b = randInt(4, 19);
+          const res = a * b;
+          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-18, 18));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuánto es ${a} × ${b}?`,
+            opciones,
+            correcta,
+            explicacion: `${a} × ${b} = ${res}.`
+          };
+        } else if (tipo === 1) {
+          const pcts = [10, 15, 20, 25, 40, 50, 75];
+          const pct = pcts[randInt(0, pcts.length - 1)];
+          const base = randInt(2, 20) * 20;
+          const res = (base * pct) / 100;
+          const { opciones, correcta } = opcionesUnicas(res, (c) => Math.max(1, c + randInt(-15, 15)));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuánto es el ${pct}% de ${base}?`,
+            opciones,
+            correcta,
+            explicacion: `(${pct} / 100) × ${base} = ${res}.`
+          };
+        } else if (tipo === 2) {
+          const base = randInt(2, 12);
+          const exp = base <= 6 ? randInt(2, 3) : 2;
+          const res = base ** exp;
+          const { opciones, correcta } = opcionesUnicas(res, (c) => Math.max(2, c + randInt(-20, 25)));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuánto es ${base}^${exp}?`,
+            opciones,
+            correcta,
+            explicacion: `${base} elevado a la ${exp} es ${res}.`
+          };
+        } else if (tipo === 3) {
+          const a = randInt(2, 9);
+          const x = randInt(2, 15);
+          const b = randInt(1, 30);
+          const c = a * x + b;
+          const { opciones, correcta } = opcionesUnicas(x, (val) => Math.max(1, val + randInt(-4, 5)));
+          item = {
+            categoria: "Matemáticas",
+            texto: `Resuelve para x: ${a}x + ${b} = ${c}`,
+            opciones,
+            correcta,
+            explicacion: `${a}x = ${c - b}, por lo tanto x = ${x}.`
+          };
+        } else {
+          const raiz = randInt(4, 25);
+          const num = raiz * raiz;
+          const { opciones, correcta } = opcionesUnicas(raiz, (r) => Math.max(1, r + randInt(-4, 4)));
+          item = {
+            categoria: "Matemáticas",
+            texto: `¿Cuál es la raíz cuadrada de ${num}?`,
+            opciones,
+            correcta,
+            explicacion: `${raiz} × ${raiz} = ${num}.`
+          };
+        }
+
+        if (!item || item.opciones.length < 4) continue;
+        const clave = normalizarTexto(item.texto);
+        if (vistas.has(clave)) continue;
+
+        vistas.add(clave);
+        banco.push(item);
+      }
+
+      return banco;
     }
 
     function prepararPregunta(item, categoria, origen, esRepaso = false) {
@@ -406,6 +512,27 @@
 
     async function obtenerCategoria(catId) {
       if (cacheJSON.has(catId)) return cacheJSON.get(catId);
+
+      if (catId === "Matemáticas") {
+        const meta = ARCHIVOS_CATEGORIA[catId];
+        try {
+          const resp = await fetch(meta.archivo, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const lista = Array.isArray(data) ? data : data.preguntas;
+          if (!Array.isArray(lista) || lista.length < MARATON_MINIMO) {
+            throw new Error("Insuficientes en JSON");
+          }
+          const resultado = { items: lista, origen: "JSON" };
+          cacheJSON.set(catId, resultado);
+          return resultado;
+        } catch {
+          const resultado = { items: generarMatematicasUnicas(MARATON_MINIMO), origen: "Generador JS" };
+          cacheJSON.set(catId, resultado);
+          return resultado;
+        }
+      }
+
       const meta = ARCHIVOS_CATEGORIA[catId];
       try {
         const resp = await fetch(meta.archivo, { cache: "no-store" });
@@ -460,12 +587,12 @@
         const cats = Object.keys(ARCHIVOS_CATEGORIA);
         const resultados = await Promise.all(cats.map((c) => obtenerCategoria(c)));
         resultados.forEach((res, i) => {
-          if (res.origen !== "JSON") huboFallback = true;
+          if (res.origen === "Respaldo local") huboFallback = true;
           res.items.forEach((item) => pool.push(prepararPregunta(item, cats[i], res.origen)));
         });
       } else {
         const res = await obtenerCategoria(catId);
-        if (res.origen !== "JSON") huboFallback = true;
+        if (res.origen === "Respaldo local") huboFallback = true;
         pool = res.items.map((item) => prepararPregunta(item, catId, res.origen));
       }
 
@@ -474,7 +601,7 @@
       const originales = pool.length;
       preguntasMaraton = construirMaraton(pool, MARATON_MINIMO);
 
-      if (huboFallback || originales < MARATON_MINIMO) {
+      if (originales < MARATON_MINIMO) {
         mostrarAviso(
           `Maratón de ${preguntasMaraton.length} preguntas lista (${originales} únicas cargadas${huboFallback ? " con respaldo local" : ""}; el resto se completa en modo Repaso).`
         );
