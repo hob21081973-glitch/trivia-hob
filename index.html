@@ -320,7 +320,7 @@
   <main class="card">
     <section id="pantallaCategorias">
       <h1 class="titulo-inicio">Trivia Express · Maratón Escolar</h1>
-      <p class="subtitulo-inicio">Mínimo 100 preguntas · Respuesta única en pantalla</p>
+      <p class="subtitulo-inicio">Mínimo 50+ únicas por categoría · Respuesta única en pantalla</p>
 
       <div class="selector-tiempo" role="group" aria-label="Tiempo por pregunta">
         <span>Cronómetro:</span>
@@ -388,45 +388,368 @@
 
     const BANCO_RESPALDO = {
       "Cultura general": [
-        { texto: "¿Cuál es el océano más grande del planeta?", respuesta: "Pacífico", explicacion: "El Pacífico es el océano más grande de la Tierra." },
-        { texto: "¿Cuántos días tiene un año bisiesto?", respuesta: "366 días", explicacion: "Tiene 366 días porque incluye el 29 de febrero." },
-        { texto: "¿Qué color resulta al mezclar azul y amarillo?", respuesta: "Verde", explicacion: "Azul + amarillo forman verde." }
+        ["¿Cuál es el océano más grande del planeta?", "Pacífico", "Cubre cerca de un tercio de la Tierra."],
+        ["¿Cuántos días tiene un año bisiesto?", "366 días", "Añade el 29 de febrero."],
+        ["¿Qué color resulta al mezclar azul y amarillo?", "Verde", "Es un color secundario."],
+        ["¿Cuántos colores tiene el arcoíris tradicional?", "7 colores", "Rojo, naranja, amarillo, verde, azul, añil y violeta."],
+        ["¿Qué instrumento mide la temperatura?", "Termómetro", "Mide en grados Celsius o Fahrenheit."],
+        ["¿Cuál es el metal líquido a temperatura ambiente?", "Mercurio", "Se usa en algunos termómetros antiguos."],
+        ["¿Qué idioma se habla en Brasil?", "Portugués", "Es el idioma oficial de Brasil."],
+        ["¿Cuántos meses tiene un año?", "12 meses", "De enero a diciembre."],
+        ["¿Qué forma tiene una pelota de fútbol?", "Esférica", "Es un cuerpo geométrico redondo."],
+        ["¿En qué estación del año caen las hojas en muchos lugares?", "Otoño", "Sucede antes del invierno."],
+        ["¿Cuál es el instrumento de viento con teclas y tubos?", "Órgano", "Muy común en iglesias y conciertos."],
+        ["¿Qué animal es el símbolo de la paz en muchas culturas?", "Paloma blanca", "Representa concordia y calma."],
+        ["¿Cuántos lados tiene un hexágono?", "6 lados", "Hexa significa seis."],
+        ["¿Qué sentido usamos para escuchar música?", "El oído", "Capta las ondas sonoras."],
+        ["¿Cuál es el país más grande por superficie?", "Rusia", "Se extiende por Europa y Asia."],
+        ["¿Qué comida tradicional italiana tiene forma de disco?", "Pizza", "Originaria de Nápoles."],
+        ["¿Cuántas horas tiene un día?", "24 horas", "Divididas en día y noche."],
+        ["¿Qué significa 'H2O'?", "Agua", "Dos átomos de hidrógeno y uno de oxígeno."],
+        ["¿Cuál es el continente más poblado?", "Asia", "Concentra la mayor parte de la población mundial."],
+        ["¿Qué objeto usamos para ver objetos lejanos en el cielo?", "Telescopio", "Amplía la luz de estrellas y planetas."],
+        ["¿En qué dirección sale el Sol?", "Por el este", "Se oculta por el oeste."],
+        ["¿Qué día de la semana va después del miércoles?", "Jueves", "Es el cuarto día laboral."],
+        ["¿Cuántos ceros tiene un millón?", "6 ceros", "1,000,000."],
+        ["¿Qué arte consiste en pintar sobre muros o lienzos?", "Pintura", "Usa pigmentos y pinceles."],
+        ["¿Cuál es el idioma más hablado en España?", "Español", "También llamado castellano."],
+        ["¿Qué fruta es famosa por su alto contenido de vitamina C?", "Naranja", "Es un cítrico."],
+        ["¿Cuántos minutos tiene una hora?", "60 minutos", "Equivale a 3,600 segundos."],
+        ["¿Qué animal tiene trompa larga?", "Elefante", "El mamífero terrestre más grande."],
+        ["¿Qué edificio es famoso en París por su estructura de hierro?", "Torre Eiffel", "Construida en 1889."],
+        ["¿Qué deporte se juega en una mesa con raquetas pequeñas?", "Tenis de mesa", "También llamado pimpón."],
+        ["¿Cuál es el océano que baña las costas de Europa occidental?", "Atlántico", "Separa América de Europa y África."],
+        ["¿Qué color simboliza el semáforo para avanzar?", "Verde", "Rojo indica detenerse."],
+        ["¿Qué figura tiene 3 lados?", "Triángulo", "La suma de sus ángulos es 180°."],
+        ["¿Qué bebida caliente se obtiene de hojas secas en agua?", "Té", "Muy consumido en todo el mundo."],
+        ["¿Cuál es el instrumento con cuerdas que se toca con arco?", "Violín", "Pertenece a la familia de cuerdas frotadas."],
+        ["¿Qué país es famoso por sus canguros?", "Australia", "Es un marsupial emblemático."],
+        ["¿Cuántos días tiene febrero en un año común?", "28 días", "365 días en total el año."],
+        ["¿Qué astro nos da luz y calor?", "El Sol", "Es la estrella de nuestro sistema."],
+        ["¿Cuál es la moneda oficial de Estados Unidos?", "Dólar estadounidense", "Su símbolo es $."],
+        ["¿Qué sentido nos permite detectar olores?", "El olfato", "Funciona a través de la nariz."],
+        ["¿Qué prenda se usa para protegerse de la lluvia?", "Paraguas", "O impermeable."],
+        ["¿Cuántas patas tiene una araña?", "8 patas", "No es un insecto, es un arácnido."],
+        ["¿Qué material se usa para hacer vidrio?", "Arena (sílice)", "Fundida a alta temperatura."],
+        ["¿Cuál es el deporte donde se encesta un balón en un aro?", "Baloncesto", "Se juega en equipos de 5."],
+        ["¿Qué país tiene forma de bota en el mapa?", "Italia", "En el sur de Europa."],
+        ["¿Qué palabra describe una historia imaginaria?", "Ficción", "Lo opuesto a un hecho real."],
+        ["¿Cuántos dientes de leche suelen tener los niños?", "20 dientes", "Luego son reemplazados por permanentes."],
+        ["¿Qué herramienta usamos para medir longitud?", "Regla o cinta métrica", "En centímetros o metros."],
+        ["¿Cuál es el color de la esmeralda?", "Verde", "Es una piedra preciosa."],
+        ["¿Qué planeta tiene anillos muy visibles?", "Saturno", "Formados por hielo y roca."]
       ],
       "Historia": [
-        { texto: "¿En qué año llegó el ser humano a la Luna?", respuesta: "1969", explicacion: "La misión Apolo 11 llegó en julio de 1969." },
-        { texto: "¿Qué civilización construyó Machu Picchu?", respuesta: "Inca", explicacion: "Fue construida por el Imperio inca." },
-        { texto: "¿En qué siglo cayó el Muro de Berlín?", respuesta: "Siglo XX (1989)", explicacion: "Cayó el 9 de noviembre de 1989." }
+        ["¿En qué año llegó el ser humano a la Luna?", "1969", "Apolo 11 aterrizó en julio de 1969."],
+        ["¿Qué civilización construyó Machu Picchu?", "Inca", "En los Andes peruanos."],
+        ["¿En qué año cayó el Muro de Berlín?", "1989", "Marcó el fin de la división de Alemania."],
+        ["¿Quién fue el primer presidente de Estados Unidos?", "George Washington", "Asumió en 1789."],
+        ["¿Qué civilización inventó la escritura jeroglífica?", "Egipcia", "A orillas del río Nilo."],
+        ["¿Qué imperio gobernaba Julio César?", "Imperio romano", "Fue un general y político romano."],
+        ["¿En qué año comenzó la Segunda Guerra Mundial?", "1939", "Inició en septiembre de 1939."],
+        ["¿Quién pintó la bóveda de la Capilla Sixtina?", "Miguel Ángel", "Artista del Renacimiento."],
+        ["¿Qué tratado puso fin a la Primera Guerra Mundial?", "Tratado de Versalles", "Firmado en 1919."],
+        ["¿En qué país comenzó la Revolución Industrial?", "Reino Unido", "A mediados del siglo XVIII."],
+        ["¿Quién fue la primera persona en viajar al espacio?", "Yuri Gagarin", "En 1961 a bordo del Vostok 1."],
+        ["¿Qué faraón es famoso por su tumba casi intacta?", "Tutankamón", "Descubierta en 1922."],
+        ["¿Qué ciudad fue capital del Imperio azteca?", "Tenochtitlan", "Sobre el lago de Texcoco."],
+        ["¿Quién lideró la lucha contra el apartheid en Sudáfrica?", "Nelson Mandela", "Fue presidente en 1994."],
+        ["¿En qué siglo cayó Constantinopla?", "Siglo XV (1453)", "Fin del Imperio bizantino."],
+        ["¿Qué barco se hundió en 1912 en su viaje inaugural?", "Titanic", "Chocó contra un iceberg."],
+        ["¿Quién impulsó la imprenta de tipos móviles en Europa?", "Johannes Gutenberg", "En el siglo XV."],
+        ["¿Qué civilización mesoamericana destacó por su calendario?", "Maya", "En México y Centroamérica."],
+        ["¿En qué año se disolvió la Unión Soviética?", "1991", "En diciembre de 1991."],
+        ["¿Quién completó la primera vuelta al mundo por mar?", "Juan Sebastián Elcano", "Tras la expedición de Magallanes."],
+        ["¿Qué documento limitó el poder del rey en Inglaterra en 1215?", "Carta Magna", "Firmada por Juan sin Tierra."],
+        ["¿Qué invento revolucionó los viajes largos por océano?", "La brújula", "Permite orientarse hacia el norte."],
+        ["¿En qué país nació Juana de Arco?", "Francia", "Heroína de la Guerra de los Cien Años."],
+        ["¿Cuál fue la primera civilización en usar papel a gran escala?", "China", "En la dinastía Han."],
+        ["¿Qué edificio antiguo era un anfiteatro en Roma?", "El Coliseo", "Donde se hacían espectáculos."],
+        ["¿Quién fue Simón Bolívar?", "Un libertador de América", "Impulsó independencias en Sudamérica."],
+        ["¿Qué continente fue el último en explorarse a fondo?", "Antártida", "Cubierto de hielo."],
+        ["¿En qué año llegó Cristóbal Colón a América?", "1492", "El 12 de octubre de 1492."],
+        ["¿Qué guerra enfrentó a Atenas y Esparta?", "Guerras del Peloponeso", "En la Antigua Grecia."],
+        ["¿Quién pintó La Gioconda (Mona Lisa)?", "Leonardo da Vinci", "Obra maestra del Renacimiento."],
+        ["¿Qué cultura construyó las cabezas colosales de piedra?", "Olmeca", "En el golfo de México."],
+        ["¿Qué medio de comunicación nació en el siglo XIX con Samuel Morse?", "El telégrafo", "Transmitía señales eléctricas."],
+        ["¿Qué imperio construyó la Gran Muralla?", "Imperio chino", "Para proteger fronteras norteñas."],
+        ["¿Quién fue Marie Curie?", "Científica pionera en radiactividad", "Ganó dos premios Nobel."],
+        ["¿En qué ciudad se firmó la independencia de EE. UU.?", "Filadelfia", "En 1776."],
+        ["¿Qué pueblo navegante vikingo llegó a Norteamérica antes de Colón?", "Nórdicos (vikingos)", "En el siglo XI."],
+        ["¿Qué moneda usaba la Antigua Roma?", "Denario", "Moneda de plata."],
+        ["¿Qué invento de los hermanos Wright voló en 1903?", "El avión", "Primer vuelo controlado con motor."],
+        ["¿Quién fue Cleopatra?", "Reina de Egipto", "Última gobernante ptolemaica."],
+        ["¿Qué evento inició en 1789 en Francia?", "Revolución Francesa", "Transformó la política europea."],
+        ["¿Qué antigua ciudad quedó sepultada por el Vesubio?", "Pompeya", "En el año 79 d. C."],
+        ["¿Quién fue Rosa Parks?", "Activista de derechos civiles", "Símbolo contra la segregación."],
+        ["¿Qué significa 'a. C.' en historia?", "Antes de Cristo", "Cronología previa al año 1."],
+        ["¿Qué civilización construyó los zigurats?", "Mesopotámica", "Templos escalonados."],
+        ["¿Quién compuso la Novena Sinfonía?", "Ludwig van Beethoven", "Incluye el 'Himno a la alegría'."],
+        ["¿Qué tratado dividió rutas marítimas entre España y Portugal?", "Tratado de Tordesillas", "En 1494."],
+        ["¿Qué canal conecta el Atlántico y el Pacífico en América?", "Canal de Panamá", "Inaugurado en 1914."],
+        ["¿Quién fue Mahatma Gandhi?", "Líder de la independencia de India", "Promovió la resistencia pacífica."],
+        ["¿Qué instrumento usaban los marinos para ver las estrellas?", "Astrolabio", "O sextante en épocas posteriores."],
+        ["¿En qué siglo se inventó el teléfono?", "Siglo XIX (1876)", "Asociado a Alexander Graham Bell."]
       ],
       "Deportes": [
-        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", respuesta: "11 jugadores", explicacion: "Son 11 jugadores por equipo." },
-        { texto: "¿Cada cuántos años son los Juegos Olímpicos de verano?", respuesta: "Cada 4 años", explicacion: "Se celebran cada 4 años." },
-        { texto: "¿En qué deporte se usa raqueta y pelota amarilla?", respuesta: "Tenis", explicacion: "Es característico del tenis." }
+        ["¿Cuántos jugadores por equipo inician en fútbol?", "11 jugadores", "Incluyendo al portero."],
+        ["¿Cada cuántos años son los Juegos Olímpicos de verano?", "Cada 4 años", "Evento multideportivo mundial."],
+        ["¿En qué deporte se usa raqueta y pelota amarilla?", "Tenis", "Se juega en cancha individual o doble."],
+        ["¿Cuántos puntos vale un tiro libre en baloncesto?", "1 punto", "Desde la línea de falta."],
+        ["¿Cuánto dura un partido reglamentario de fútbol?", "90 minutos", "Dos tiempos de 45 minutos."],
+        ["¿En qué deporte se usa un bate y un guante?", "Béisbol", "Se corre entre 4 bases."],
+        ["¿Cuántos anillos tiene el logo olímpico?", "5 anillos", "Representan los continentes."],
+        ["¿Qué deporte se juega sobre hielo con discos y palos?", "Hockey sobre hielo", "Muy popular en Canadá y Norteamérica."],
+        ["¿Cuántos jugadores hay en cancha por equipo en voleibol?", "6 jugadores", "Rotan por posiciones."],
+        ["¿Qué estilo de natación es el más rápido?", "Crol (libre)", "Brazos alternados y patada constante."],
+        ["¿Qué significa 'KO' en boxeo?", "Noqueo", "Cuando un boxeador no puede continuar."],
+        ["¿En qué deporte se corre una maratón?", "Atletismo", "Distancia oficial de 42.195 km."],
+        ["¿Qué objeto se lanza en el boliche?", "Una bola pesada", "Para derribar 10 bolos."],
+        ["¿Cuántos sets se juegan normalmente al mejor de 5 en voleibol?", "Hasta 5 sets", "El quinto es decisivo."],
+        ["¿Qué país es famoso por el sumo?", "Japón", "Lucha tradicional japonesa."],
+        ["¿En qué deporte se usa una red alta y un volante o gallito?", "Bádminton", "Deporte de raqueta."],
+        ["¿Qué tarjeta muestra el árbitro para expulsar en fútbol?", "Tarjeta roja", "La amarilla es advertencia."],
+        ["¿Cuántos hoyos tiene un recorrido clásico de golf?", "18 hoyos", "Divididos en dos vueltas de 9."],
+        ["¿Qué deporte combina esquí y tiro al blanco?", "Biatlón", "Deporte de invierno."],
+        ["¿En qué deporte se hace un 'touchdown'?", "Fútbol americano", "Al cruzar la zona de anotación."],
+        ["¿Qué superficie se usa en el tenis de Roland Garros?", "Tierra batida (arcilla)", "Bote más lento."],
+        ["¿Cuántos jugadores por equipo hay en baloncesto en cancha?", "5 jugadores", "Base, escolta, alero, ala-pívot y pívot."],
+        ["¿Qué disciplina ciclista se corre en pista cubierta?", "Ciclismo en pista", "En un velódromo."],
+        ["¿Qué significa 'MVP' en deportes?", "Jugador más valioso", "Premio individual destacado."],
+        ["¿En qué deporte se usa una tabla y se aprovechan olas?", "Surf", "Deporte acuático."],
+        ["¿Cuántos minutos dura un cuarto en la NBA?", "12 minutos", "48 minutos en total."],
+        ["¿Qué arte marcial usa cinturones de colores?", "Karate o judo", "Indican nivel de práctica."],
+        ["¿En qué deporte se hace un 'home run'?", "Béisbol", "Batear la bola fuera del campo."],
+        ["¿Qué prueba olímpica consiste en nadar, andar en bici y correr?", "Triatlón", "Tres disciplinas encadenadas."],
+        ["¿Qué deporte usa un arco y flechas?", "Tiro con arco", "Precisión sobre una diana."],
+        ["¿Cuántos árbitros principales hay en el campo en fútbol?", "1 árbitro central", "Asistido por jueces de línea y VAR."],
+        ["¿Qué deporte se juega en una cancha con pared frontal?", "Squash o frontón", "Pelota que rebota en la pared."],
+        ["¿Qué significa 'empate' en un marcador?", "Igualdad de puntos o goles", "Ningún equipo gana."],
+        ["¿Qué deporte usa guantes y campana entre asaltos?", "Boxeo", "Combate con puños."],
+        ["¿En qué deporte se compite en una pista de 400 metros?", "Atletismo", "Carreras y vallas."],
+        ["¿Qué animal da nombre a un famoso torneo de polo?", "Caballo", "Se juega montado."],
+        ["¿Qué deporte se practica en patines sobre hielo con giros?", "Patinaje artístico", "Con música y coreografía."],
+        ["¿Cuál es el premio de fútbol de selecciones más famoso?", "Copa Mundial de la FIFA", "Cada 4 años."],
+        ["¿Qué significa 'saque de esquina' en fútbol?", "Tiro de esquina", "Cuando el balón sale por la línea de fondo."],
+        ["¿En qué deporte se usa un casco con rejilla y un disco?", "Hockey sobre hielo", "Deporte rápido en pista."],
+        ["¿Cuántos puntos vale un triple en baloncesto?", "3 puntos", "Desde detrás de la línea de tres."],
+        ["¿Qué deporte se juega con 15 jugadores en su versión clásica?", "Rugby union", "Balón ovalado."],
+        ["¿Qué significa 'récord mundial'?", "Mejor marca registrada", "En la historia oficial."],
+        ["¿En qué deporte se compite en salto con pértiga?", "Atletismo", "Con una vara flexible."],
+        ["¿Qué deporte se juega en la playa con 2 jugadores por lado?", "Vóley playa", "Sobre arena."],
+        ["¿Qué estilo de natación imita a un delfín?", "Mariposa", "Movimiento simétrico."],
+        ["¿Qué deporte usa un tablero con números del 1 al 20?", "Dardos", "Lanzamiento de precisión."],
+        ["¿Qué significa 'entrenamiento'?", "Práctica física y técnica", "Para mejorar rendimiento."],
+        ["¿En qué deporte se usa un remo en una embarcación?", "Remo o canotaje", "En agua."],
+        ["¿Qué deporte se juega con un balón naranja en un aro?", "Baloncesto", "Encestar para sumar puntos."]
       ],
       "Países y capitales": [
-        { texto: "¿Cuál es la capital de Canadá?", respuesta: "Ottawa", explicacion: "La capital de Canadá es Ottawa." },
-        { texto: "¿Cuál es la capital de Japón?", respuesta: "Tokio", explicacion: "Tokio es la capital de Japón." },
-        { texto: "¿Cuál es la capital de Honduras?", respuesta: "Tegucigalpa", explicacion: "Tegucigalpa es la capital de Honduras." }
+        ["¿Cuál es la capital de Canadá?", "Ottawa", "Capital federal de Canadá."],
+        ["¿Cuál es la capital de Japón?", "Tokio", "Capital de Japón."],
+        ["¿Cuál es la capital de Honduras?", "Tegucigalpa", "Capital de Honduras."],
+        ["¿Cuál es la capital de Argentina?", "Buenos Aires", "Capital de Argentina."],
+        ["¿Cuál es la capital de Brasil?", "Brasilia", "Capital desde 1960."],
+        ["¿Cuál es la capital de España?", "Madrid", "Capital de España."],
+        ["¿Cuál es la capital de Francia?", "París", "Capital de Francia."],
+        ["¿Cuál es la capital de Italia?", "Roma", "Capital de Italia."],
+        ["¿Cuál es la capital de Alemania?", "Berlín", "Capital de Alemania."],
+        ["¿Cuál es la capital de México?", "Ciudad de México", "Capital de México."],
+        ["¿Cuál es la capital de Perú?", "Lima", "Capital de Perú."],
+        ["¿Cuál es la capital de Chile?", "Santiago", "Capital de Chile."],
+        ["¿Cuál es la capital de Colombia?", "Bogotá", "Capital de Colombia."],
+        ["¿Cuál es la capital de Australia?", "Canberra", "Capital de Australia."],
+        ["¿Cuál es la capital de Egipto?", "El Cairo", "Capital de Egipto."],
+        ["¿Cuál es la capital de India?", "Nueva Delhi", "Capital de India."],
+        ["¿Cuál es la capital de Reino Unido?", "Londres", "Capital del Reino Unido."],
+        ["¿Cuál es la capital de Rusia?", "Moscú", "Capital de Rusia."],
+        ["¿Cuál es la capital de China?", "Pekín (Beijing)", "Capital de China."],
+        ["¿Cuál es la capital de Corea del Sur?", "Seúl", "Capital de Corea del Sur."],
+        ["¿Cuál es la capital de Noruega?", "Oslo", "Capital de Noruega."],
+        ["¿Cuál es la capital de Suecia?", "Estocolmo", "Capital de Suecia."],
+        ["¿Cuál es la capital de Suiza?", "Berna", "Capital de Suiza."],
+        ["¿Cuál es la capital de Portugal?", "Lisboa", "Capital de Portugal."],
+        ["¿Cuál es la capital de Grecia?", "Atenas", "Capital de Grecia."],
+        ["¿Cuál es la capital de Turquía?", "Ankara", "Capital de Turquía."],
+        ["¿Cuál es la capital de Marruecos?", "Rabat", "Capital de Marruecos."],
+        ["¿Cuál es la capital de Polonia?", "Varsovia", "Capital de Polonia."],
+        ["¿Cuál es la capital de Costa Rica?", "San José", "Capital de Costa Rica."],
+        ["¿Cuál es la capital de Panamá?", "Ciudad de Panamá", "Capital de Panamá."],
+        ["¿Cuál es la capital de Guatemala?", "Ciudad de Guatemala", "Capital de Guatemala."],
+        ["¿Cuál es la capital de El Salvador?", "San Salvador", "Capital de El Salvador."],
+        ["¿Cuál es la capital de Nicaragua?", "Managua", "Capital de Nicaragua."],
+        ["¿Cuál es la capital de Uruguay?", "Montevideo", "Capital de Uruguay."],
+        ["¿Cuál es la capital de Paraguay?", "Asunción", "Capital de Paraguay."],
+        ["¿Cuál es la capital de Ecuador?", "Quito", "Capital de Ecuador."],
+        ["¿Cuál es la capital de Bolivia?", "Sucre (constitucional) / La Paz (sede)", "Doble sede de gobierno."],
+        ["¿Cuál es la capital de Cuba?", "La Habana", "Capital de Cuba."],
+        ["¿Cuál es la capital de República Dominicana?", "Santo Domingo", "Capital de República Dominicana."],
+        ["¿Cuál es la capital de Irlanda?", "Dublín", "Capital de Irlanda."],
+        ["¿Cuál es la capital de Países Bajos?", "Ámsterdam", "Capital de los Países Bajos."],
+        ["¿Cuál es la capital de Bélgica?", "Bruselas", "Capital de Bélgica."],
+        ["¿Cuál es la capital de Austria?", "Viena", "Capital de Austria."],
+        ["¿Cuál es la capital de Finlandia?", "Helsinki", "Capital de Finlandia."],
+        ["¿Cuál es la capital de Dinamarca?", "Copenhague", "Capital de Dinamarca."],
+        ["¿Cuál es la capital de Sudáfrica?", "Pretoria (administrativa)", "Tiene tres capitales."],
+        ["¿Cuál es la capital de Nigeria?", "Abuya", "Capital de Nigeria."],
+        ["¿Cuál es la capital de Kenia?", "Nairobi", "Capital de Kenia."],
+        ["¿Cuál es la capital de Tailandia?", "Bangkok", "Capital de Tailandia."],
+        ["¿Cuál es la capital de Nueva Zelanda?", "Wellington", "Capital de Nueva Zelanda."]
       ],
       "Ciencia y tecnología": [
-        { texto: "¿Qué planeta es conocido como el planeta rojo?", respuesta: "Marte", explicacion: "Marte se ve rojizo por el óxido de hierro en su suelo." },
-        { texto: "¿Qué órgano bombea la sangre en el cuerpo humano?", respuesta: "Corazón", explicacion: "El corazón impulsa la sangre por todo el cuerpo." },
-        { texto: "¿Cuál es el satélite natural de la Tierra?", respuesta: "Luna", explicacion: "La Luna gira alrededor de la Tierra." }
+        ["¿Qué planeta es conocido como el planeta rojo?", "Marte", "Por el óxido de hierro en su superficie."],
+        ["¿Qué órgano bombea la sangre?", "Corazón", "Parte del sistema circulatorio."],
+        ["¿Cuál es el satélite natural de la Tierra?", "La Luna", "Gira alrededor de la Tierra."],
+        ["¿Qué gas respiramos principalmente para vivir?", "Oxígeno", "Necesario para la respiración celular."],
+        ["¿Qué astro está en el centro del Sistema Solar?", "El Sol", "Es una estrella."],
+        ["¿Qué parte de la planta absorbe agua del suelo?", "La raíz", "También fija la planta."],
+        ["¿Qué proceso usan las plantas para hacer su alimento?", "Fotosíntesis", "Usan luz solar, agua y CO2."],
+        ["¿Cuál es el planeta más grande del Sistema Solar?", "Júpiter", "Es un gigante gaseoso."],
+        ["¿Qué órgano controla el pensamiento y los movimientos?", "El cerebro", "Centro del sistema nervioso."],
+        ["¿Qué estado del agua es el hielo?", "Sólido", "A 0 °C o menos."],
+        ["¿Qué dispositivo muestra imágenes en una computadora?", "Monitor", "Pantalla de salida."],
+        ["¿Qué invento permite ver gérmenes pequeños?", "Microscopio", "Amplía estructuras microscópicas."],
+        ["¿Qué sentido protege la piel?", "El tacto", "Detecta presión, calor y frío."],
+        ["¿Qué animal es un mamífero que vuela?", "Murciélago", "Produce leche para sus crías."],
+        ["¿Qué energía proviene del Sol?", "Energía solar", "Renovable y limpia."],
+        ["¿Qué parte del ojo recibe la luz?", "La retina", "Envía señales al cerebro."],
+        ["¿Qué gas expulsamos al exhalar?", "Dióxido de carbono", "Producto de la respiración."],
+        ["¿Cuál es el metal más abundante en la corteza terrestre?", "Aluminio", "Ligero y resistente."],
+        ["¿Qué planeta está más cerca del Sol?", "Mercurio", "El más pequeño del sistema."],
+        ["¿Qué órgano filtra la sangre para producir orina?", "Los riñones", "Parte del sistema excretor."],
+        ["¿Qué instrumento mide la presión atmosférica?", "Barómetro", "Útil en meteorología."],
+        ["¿Qué significa 'CPU' en informática?", "Unidad central de procesamiento", "El 'cerebro' de la computadora."],
+        ["¿Qué cambio de estado es pasar de líquido a gas?", "Evaporación", "Ocurre al calentarse o exponerse al aire."],
+        ["¿Qué animal tiene esqueleto interno de cartílago y aletas?", "Tiburón", "Es un pez cartilaginoso."],
+        ["¿Qué capa de la Tierra habitamos?", "La corteza", "Capa externa rocosa."],
+        ["¿Qué fuerza nos mantiene en el suelo?", "Gravedad", "Atracción entre masas."],
+        ["¿Qué parte de la flor produce el polen?", "El estambre", "Parte reproductora masculina."],
+        ["¿Qué planeta es famoso por su Gran Mancha Roja?", "Júpiter", "Es una tormenta gigante."],
+        ["¿Qué tipo de energía produce un aerogenerador?", "Energía eólica", "Aprovecha el viento."],
+        ["¿Qué hueso protege el cerebro?", "El cráneo", "Estructura ósea resistente."],
+        ["¿Qué es un eclipse solar?", "La Luna tapa al Sol", "Visto desde la Tierra."],
+        ["¿Qué componente guarda archivos a largo plazo en una PC?", "Disco duro / SSD", "Almacenamiento persistente."],
+        ["¿Qué animal pasa por metamorfosis de oruga a mariposa?", "Mariposa", "Cambio completo de forma."],
+        ["¿Qué líquido es esencial para la vida?", "Agua", "Disolvente universal."],
+        ["¿Qué planeta es el más caliente por efecto invernadero?", "Venus", "Atmósfera muy densa."],
+        ["¿Qué órgano nos ayuda a respirar?", "Los pulmones", "Intercambian oxígeno y CO2."],
+        ["¿Qué unidad mide la corriente eléctrica?", "Amperio", "Y el voltaje en voltios."],
+        ["¿Qué satélite artificial orbita para GPS y comunicaciones?", "Satélite de comunicaciones", "En órbita terrestre."],
+        ["¿Qué nombre recibe el agua que cae de las nubes?", "Precipitación", "Lluvia, nieve o granizo."],
+        ["¿Qué parte del cuerpo conecta el brazo con el tronco?", "El hombro", "Articulación de gran movilidad."],
+        ["¿Qué material conduce muy bien la electricidad?", "Cobre", "Muy usado en cables."],
+        ["¿Qué significa 'Wi-Fi'?", "Conexión inalámbrica", "Red local sin cables."],
+        ["¿Qué reino incluye a los champiñones?", "Fungi (hongos)", "No hacen fotosíntesis."],
+        ["¿Qué fenómeno produce el sonido?", "Vibraciones", "Viajan por el aire o agua."],
+        ["¿Qué planeta está más lejos del Sol?", "Neptuno", "Gigante helado."],
+        ["¿Qué vitamina obtenemos al tomar sol con moderación?", "Vitamina D", "Ayuda a los huesos."],
+        ["¿Qué es un volcán?", "Abertura en la corteza", "Expulsa lava, gases y ceniza."],
+        ["¿Qué dispositivo captura fotografías digitales?", "Cámara", "Usa un sensor de luz."],
+        ["¿Qué sangre lleva oxígeno desde el corazón?", "Sangre arterial", "Por las arterias."],
+        ["¿Qué animal es un anfibio?", "Rana", "Vive en agua y tierra."]
       ],
       "Antónimos y sinónimos": [
-        { texto: "Sinónimo de 'feliz'", respuesta: "Contento", explicacion: "Contento significa lo mismo que feliz." },
-        { texto: "Antónimo de 'grande'", respuesta: "Pequeño", explicacion: "Pequeño es lo contrario de grande." },
-        { texto: "Sinónimo de 'rápido'", respuesta: "Veloz", explicacion: "Veloz significa rápido." },
-        { texto: "Antónimo de 'frío'", respuesta: "Caliente", explicacion: "Caliente es lo opuesto a frío." },
-        { texto: "Sinónimo de 'empezar'", respuesta: "Iniciar", explicacion: "Iniciar es sinónimo de empezar." },
-        { texto: "Antónimo de 'subir'", respuesta: "Bajar", explicacion: "Bajar es lo contrario de subir." }
+        ["Sinónimo de 'feliz'", "Contento", "Expresan alegría."],
+        ["Antónimo de 'grande'", "Pequeño", "Tamaño opuesto."],
+        ["Sinónimo de 'rápido'", "Veloz", "Alta velocidad."],
+        ["Antónimo de 'frío'", "Caliente", "Temperatura opuesta."],
+        ["Sinónimo de 'empezar'", "Iniciar", "Dar comienzo."],
+        ["Antónimo de 'subir'", "Bajar", "Dirección opuesta."],
+        ["Sinónimo de 'bonito'", "Hermoso", "Agradable a la vista."],
+        ["Antónimo de 'claro'", "Oscuro", "Falta de luz."],
+        ["Sinónimo de 'valiente'", "Intrépido", "Sin miedo."],
+        ["Antónimo de 'abrir'", "Cerrar", "Acción contraria."],
+        ["Sinónimo de 'casa'", "Hogar", "Lugar de vivienda."],
+        ["Antónimo de 'limpio'", "Sucio", "Con manchas o polvo."],
+        ["Sinónimo de 'hablar'", "Conversar", "Comunicarse con palabras."],
+        ["Antónimo de 'lleno'", "Vacío", "Sin contenido."],
+        ["Sinónimo de 'difícil'", "Complicado", "Que cuesta trabajo."],
+        ["Antónimo de 'fácil'", "Difícil", "Requiere más esfuerzo."],
+        ["Sinónimo de 'terminar'", "Finalizar", "Concluir algo."],
+        ["Antónimo de 'comprar'", "Vender", "Intercambio inverso."],
+        ["Sinónimo de 'enojado'", "Molesto", "Disgustado."],
+        ["Antónimo de 'día'", "Noche", "Momento opuesto del ciclo."],
+        ["Sinónimo de 'caminar'", "Andar", "Desplazarse a pie."],
+        ["Antónimo de 'alto'", "Bajo", "Estatura opuesta."],
+        ["Sinónimo de 'preguntar'", "Consultar", "Pedir información."],
+        ["Antónimo de 'amigo'", "Enemigo", "Relación opuesta."],
+        ["Sinónimo de 'silencio'", "Calma", "Ausencia de ruido."],
+        ["Antónimo de 'siempre'", "Nunca", "Frecuencia opuesta."],
+        ["Sinónimo de 'regalo'", "Obsequio", "Algo que se da."],
+        ["Antónimo de 'dulce'", "Amargo", "Sabor opuesto."],
+        ["Sinónimo de 'mirar'", "Observar", "Fijar la vista."],
+        ["Antónimo de 'entrar'", "Salir", "Movimiento contrario."],
+        ["Sinónimo de 'inteligente'", "Listo", "Con agilidad mental."],
+        ["Antónimo de 'joven'", "Viejo", "Edad opuesta."],
+        ["Sinónimo de 'ayudar'", "Colaborar", "Prestar apoyo."],
+        ["Antónimo de 'ganar'", "Perder", "Resultado opuesto."],
+        ["Sinónimo de 'cuento'", "Relato", "Narración breve."],
+        ["Antónimo de 'rico'", "Pobre", "Situación opuesta."],
+        ["Sinónimo de 'ruido'", "Bulla", "Sonido fuerte."],
+        ["Antónimo de 'encender'", "Apagar", "Cortar luz o fuego."],
+        ["Sinónimo de 'amable'", "Cortés", "De buen trato."],
+        ["Antónimo de 'verdad'", "Mentira", "Afirmación falsa."],
+        ["Sinónimo de 'trabajo'", "Labor", "Actividad realizada."],
+        ["Antónimo de 'cerca'", "Lejos", "Distancia opuesta."],
+        ["Sinónimo de 'miedo'", "Temor", "Sensación de peligro."],
+        ["Antónimo de 'pesado'", "Ligero", "Poco peso."],
+        ["Sinónimo de 'buscar'", "Explorar", "Tratar de encontrar."],
+        ["Antónimo de 'paz'", "Guerra", "Conflicto armado."],
+        ["Sinónimo de 'camino'", "Sendero", "Vía para avanzar."],
+        ["Antónimo de 'dulzura'", "Amargura", "Cualidad opuesta."],
+        ["Sinónimo de 'escuchar'", "Oír", "Percibir sonidos."],
+        ["Antónimo de 'suave'", "Áspero", "Textura opuesta."]
       ],
       "Biblia": [
-        { texto: "¿Quién construyó el arca para salvar a los animales?", respuesta: "Noé", explicacion: "Dios le pidió a Noé construir el arca (Génesis 6)." },
-        { texto: "¿En qué ciudad nació Jesús?", respuesta: "Belén", explicacion: "Jesús nació en Belén (Lucas 2)." },
-        { texto: "¿Quién venció al gigante Goliat?", respuesta: "David", explicacion: "David venció a Goliat con una honda (1 Samuel 17)." },
-        { texto: "¿Cuántos libros tiene el Nuevo Testamento?", respuesta: "27 libros", explicacion: "El Nuevo Testamento tiene 27 libros." },
-        { texto: "¿Quién abrió el Mar Rojo?", respuesta: "Moisés", explicacion: "Moisés guio al pueblo fuera de Egipto (Éxodo 14)." },
-        { texto: "¿Cuál es el primer libro de la Biblia?", respuesta: "Génesis", explicacion: "Génesis relata la creación y los inicios." }
+        ["¿Quién construyó el arca para salvar a los animales?", "Noé", "Génesis 6."],
+        ["¿En qué ciudad nació Jesús?", "Belén", "Lucas 2."],
+        ["¿Quién venció al gigante Goliat?", "David", "1 Samuel 17."],
+        ["¿Cuántos libros tiene el Nuevo Testamento?", "27 libros", "Desde Mateo hasta Apocalipsis."],
+        ["¿Quién abrió el Mar Rojo?", "Moisés", "Éxodo 14."],
+        ["¿Cuál es el primer libro de la Biblia?", "Génesis", "Relata la creación."],
+        ["¿Quién fue tragado por un gran pez?", "Jonás", "Libro de Jonás."],
+        ["¿Cuántos mandamientos recibió Moisés?", "10 mandamientos", "Éxodo 20."],
+        ["¿Quién escribió muchos de los Salmos?", "David", "Rey y salmista de Israel."],
+        ["¿Cuál es el río donde fue bautizado Jesús?", "Río Jordán", "Mateo 3."],
+        ["¿Quién fue el rey más sabio de Israel?", "Salomón", "1 Reyes 3."],
+        ["¿Cuántos discípulos cercanos eligió Jesús?", "12 apóstoles", "Lucas 6."],
+        ["¿Qué ciudad cayó tras marchar alrededor de sus muros?", "Jericó", "Josué 6."],
+        ["¿Quién interpretó los sueños del faraón en Egipto?", "José", "Génesis 41."],
+        ["¿Cuál es el último libro de la Biblia?", "Apocalipsis", "Revelación a Juan."],
+        ["¿Quién fue lanzada al foso de los leones y sobrevivió?", "Daniel", "Daniel 6."],
+        ["¿En qué monte recibió Moisés las tablas de la ley?", "Monte Sinaí", "Éxodo 19."],
+        ["¿Quién fue la madre de Jesús?", "María", "Evangelios."],
+        ["¿Qué milagro hizo Jesús con cinco panes y dos peces?", "Alimentó a una multitud", "Mateo 14."],
+        ["¿Quién traicionó a Jesús por 30 monedas de plata?", "Judas Iscariote", "Mateo 26."],
+        ["¿Cuál es el idioma principal del Nuevo Testamento?", "Griego", "Griego koiné."],
+        ["¿Quién construyó el primer templo en Jerusalén?", "Salomón", "1 Reyes 6."],
+        ["¿Qué ave llevó una rama de olivo a Noé?", "Una paloma", "Génesis 8."],
+        ["¿Quién fue el sucesor de Moisés?", "Josué", "Guió la entrada a Canaán."],
+        ["¿Qué discípulo caminó sobre el agua hacia Jesús?", "Pedro", "Mateo 14."],
+        ["¿En qué ciudad creció Jesús?", "Nazaret", "Lucas 2."],
+        ["¿Cuál es el libro bíblico de proverbios y sabiduría?", "Proverbios", "Antiguo Testamento."],
+        ["¿Quién fue la esposa de Abraham?", "Sara", "Génesis."],
+        ["¿Qué fiesta judía recuerda la salida de Egipto?", "La Pascua", "Éxodo 12."],
+        ["¿Quién escribió muchas cartas a las iglesias?", "Pablo", "Epístolas paulinas."],
+        ["¿Qué instrumento tocaba David para calmar a Saúl?", "El arpa", "1 Samuel 16."],
+        ["¿En qué lugar fue crucificado Jesús?", "Gólgota (Calvario)", "Juan 19."],
+        ["¿Cuántos días estuvo Jesús en el desierto?", "40 días", "Mateo 4."],
+        ["¿Quién fue la jueza y profetisa de Israel?", "Débora", "Jueces 4."],
+        ["¿Qué significa 'evangelio'?", "Buena noticia", "Anuncio del reino de Dios."],
+        ["¿Quién fue el hermano mayor de Moisés?", "Aarón", "Primer sumo sacerdote."],
+        ["¿Qué ciudad recibió a Jesús entre ramas de palma?", "Jerusalén", "Domingo de Ramos."],
+        ["¿Cuál es el Salmo 23 muy conocido?", "El Señor es mi pastor", "Salmos 23."],
+        ["¿Quién fue la joven moabita fiel a su suegra Noemí?", "Rut", "Libro de Rut."],
+        ["¿Qué profeta fue llevado al cielo en un carro de fuego?", "Elías", "2 Reyes 2."],
+        ["¿Cuántos libros tiene el Antiguo Testamento?", "39 libros", "En el canon protestante."],
+        ["¿Quién pidió sabiduría en lugar de riquezas?", "Salomón", "1 Reyes 3."],
+        ["¿Qué mar cruzó el pueblo de Israel en seco?", "Mar Rojo", "Éxodo 14."],
+        ["¿Quién negó a Jesús tres veces antes del canto del gallo?", "Pedro", "Mateo 26."],
+        ["¿Qué parábola habla de un hijo que vuelve a casa?", "El hijo pródigo", "Lucas 15."],
+        ["¿Quién fue el primer hombre según Génesis?", "Adán", "Génesis 2."],
+        ["¿Qué rey pastor llegó a ser rey de Israel?", "David", "1 Samuel 16."],
+        ["¿En qué ciudad se reunieron los discípulos en Pentecostés?", "Jerusalén", "Hechos 2."],
+        ["¿Qué libro cuenta la historia de Esther?", "Ester", "Antiguo Testamento."],
+        ["¿Cuál es el mandamiento de amar al prójimo?", "Amar a tu prójimo como a ti mismo", "Levítico 19 / Mateo 22."]
       ]
     };
 
@@ -488,7 +811,6 @@
       return copia;
     }
 
-    // Matemáticas escolares: sin X ni porcentajes, respuesta única
     function generarMatematicasEscolares(cantidad = 100) {
       const vistas = new Set();
       const banco = [];
@@ -503,30 +825,30 @@
           const a = randInt(10, 199);
           const b = randInt(5, 149);
           const res = a + b;
-          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} + ${b}?`, respuesta: String(res), explicacion: `${a} + ${b} = ${res}.` };
+          item = { texto: `¿Cuánto es ${a} + ${b}?`, respuesta: String(res), explicacion: `${a} + ${b} = ${res}.` };
         } else if (tipo === 1) {
           const b = randInt(5, 95);
           const a = b + randInt(10, 150);
           const res = a - b;
-          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} - ${b}?`, respuesta: String(res), explicacion: `${a} - ${b} = ${res}.` };
+          item = { texto: `¿Cuánto es ${a} - ${b}?`, respuesta: String(res), explicacion: `${a} - ${b} = ${res}.` };
         } else if (tipo === 2) {
           const a = randInt(2, 12);
           const b = randInt(2, 12);
           const res = a * b;
-          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} × ${b}?`, respuesta: String(res), explicacion: `${a} × ${b} = ${res}.` };
+          item = { texto: `¿Cuánto es ${a} × ${b}?`, respuesta: String(res), explicacion: `${a} × ${b} = ${res}.` };
         } else if (tipo === 3) {
           const divisor = randInt(2, 12);
           const cociente = randInt(2, 15);
           const dividendo = divisor * cociente;
-          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${dividendo} ÷ ${divisor}?`, respuesta: String(cociente), explicacion: `${dividendo} ÷ ${divisor} = ${cociente}.` };
+          item = { texto: `¿Cuánto es ${dividendo} ÷ ${divisor}?`, respuesta: String(cociente), explicacion: `${dividendo} ÷ ${divisor} = ${cociente}.` };
         } else if (randInt(0, 1) === 0) {
           const n = randInt(6, 90);
           const res = n * 2;
-          item = { categoria: "Matemáticas", texto: `¿Cuánto es el doble de ${n}?`, respuesta: String(res), explicacion: `El doble de ${n} es ${res}.` };
+          item = { texto: `¿Cuánto es el doble de ${n}?`, respuesta: String(res), explicacion: `El doble de ${n} es ${res}.` };
         } else {
           const mitad = randInt(5, 75);
           const n = mitad * 2;
-          item = { categoria: "Matemáticas", texto: `¿Cuál es la mitad de ${n}?`, respuesta: String(mitad), explicacion: `La mitad de ${n} es ${mitad}.` };
+          item = { texto: `¿Cuál es la mitad de ${n}?`, respuesta: String(mitad), explicacion: `La mitad de ${n} es ${mitad}.` };
         }
 
         const clave = normalizarTexto(item.texto);
@@ -538,22 +860,28 @@
       return banco;
     }
 
-    function extraerRespuesta(item) {
-      if (typeof item.respuesta === "string" && item.respuesta.trim()) return item.respuesta.trim();
-      if (Array.isArray(item.opciones) && typeof item.correcta === "number") {
-        return String(item.opciones[item.correcta] ?? "");
+    function normalizarItem(item) {
+      if (Array.isArray(item)) {
+        return { texto: item[0], respuesta: item[1], explicacion: item[2] || "" };
       }
-      return "";
+      if (typeof item.respuesta === "string" && item.respuesta.trim()) {
+        return { texto: item.texto, respuesta: item.respuesta.trim(), explicacion: item.explicacion || "" };
+      }
+      if (Array.isArray(item.opciones) && typeof item.correcta === "number") {
+        return { texto: item.texto, respuesta: String(item.opciones[item.correcta] ?? ""), explicacion: item.explicacion || "" };
+      }
+      return { texto: "", respuesta: "", explicacion: "" };
     }
 
     function prepararPregunta(item, categoria, origen, esRepaso = false) {
+      const norm = normalizarItem(item);
       return {
-        categoria: item.categoria || categoria,
+        categoria,
         origen,
         esRepaso,
-        texto: item.texto,
-        respuesta: extraerRespuesta(item),
-        explicacion: item.explicacion || ""
+        texto: norm.texto,
+        respuesta: norm.respuesta,
+        explicacion: norm.explicacion
       };
     }
 
@@ -577,7 +905,7 @@
           cacheJSON.set(catId, resultado);
           return resultado;
         }
-        const resultado = { items: BANCO_RESPALDO[catId] || [], origen: "Respaldo local" };
+        const resultado = { items: BANCO_RESPALDO[catId] || [], origen: "Banco local (50)" };
         cacheJSON.set(catId, resultado);
         return resultado;
       }
@@ -620,12 +948,12 @@
         const cats = Object.keys(ARCHIVOS_CATEGORIA);
         const resultados = await Promise.all(cats.map((c) => obtenerCategoria(c)));
         resultados.forEach((res, i) => {
-          if (res.origen === "Respaldo local") huboFallback = true;
+          if (res.origen !== "JSON" && res.origen !== "Generador JS") huboFallback = true;
           res.items.forEach((item) => pool.push(prepararPregunta(item, cats[i], res.origen)));
         });
       } else {
         const res = await obtenerCategoria(catId);
-        if (res.origen === "Respaldo local") huboFallback = true;
+        if (res.origen !== "JSON" && res.origen !== "Generador JS") huboFallback = true;
         pool = res.items.map((item) => prepararPregunta(item, catId, res.origen));
       }
 
@@ -636,7 +964,7 @@
 
       if (originales < MARATON_MINIMO) {
         mostrarAviso(
-          `Maratón de ${preguntasMaraton.length} preguntas lista (${originales} únicas cargadas${huboFallback ? " con respaldo local" : ""}; el resto se completa en modo Repaso).`
+          `Maratón de ${preguntasMaraton.length} preguntas (${originales} únicas sin repetir; las últimas ${MARATON_MINIMO - originales} son Repaso).`
         );
       } else {
         $avisoFuente.classList.add("oculto");
@@ -662,7 +990,8 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-cat";
-        btn.innerHTML = `<span class="emoji">${cfg.emoji}</span><span>${id}</span>`;
+        const count = id === "Matemáticas" ? "100+" : (BANCO_RESPALDO[id]?.length || 0);
+        btn.innerHTML = `<span class="emoji">${cfg.emoji}</span><span>${id}</span><small style="color:var(--suave)">${count} únicas</small>`;
         btn.onclick = () => iniciarMaraton(id);
         $gridCategorias.appendChild(btn);
       });
@@ -670,7 +999,7 @@
       const btnTodas = document.createElement("button");
       btnTodas.type = "button";
       btnTodas.className = "btn-cat todas";
-      btnTodas.innerHTML = `<span class="emoji">🏃‍♂️</span><span>Maratón total (todas las categorías · mín. 100)</span>`;
+      btnTodas.innerHTML = `<span class="emoji">🏃‍♂️</span><span>Maratón total (todas las categorías · 450+ únicas)</span>`;
       btnTodas.onclick = () => iniciarMaraton("TODAS");
       $gridCategorias.appendChild(btnTodas);
     }
