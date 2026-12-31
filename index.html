@@ -50,6 +50,35 @@
     .titulo-inicio { margin: 0 0 0.35rem; font-size: 1.75rem; text-align: center; }
     .subtitulo-inicio { margin: 0 0 1rem; color: var(--suave); text-align: center; font-size: 0.98rem; }
 
+    .selector-tiempo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--suave);
+    }
+
+    .btn-tiempo {
+      background: #f8f9fa;
+      color: var(--texto);
+      border: 2px solid #e9ecef;
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-tiempo.activo {
+      background: #f1f0ff;
+      color: var(--acento);
+      border-color: var(--acento);
+    }
+
     .aviso-fuente {
       background: var(--aviso-bg);
       border: 1px solid var(--aviso-borde);
@@ -194,38 +223,57 @@
 
     .fuente-tag.repaso { background: #fef3c7; color: #92400e; }
 
-    h2 { margin: 0 0 1.25rem; font-size: 1.32rem; line-height: 1.4; }
+    h2 { margin: 0 0 1.25rem; font-size: 1.45rem; line-height: 1.4; }
 
-    .opciones {
-      display: grid;
-      gap: 0.65rem;
+    .zona-respuesta {
       margin-bottom: 1rem;
       transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
-    .opciones.pausado { opacity: 0.25; filter: blur(4px); pointer-events: none; }
+    .zona-respuesta.pausado {
+      opacity: 0.25;
+      filter: blur(5px);
+      pointer-events: none;
+    }
 
-    .opcion {
-      text-align: left;
-      padding: 0.9rem 1rem;
-      font-size: 1rem;
-      font-weight: 500;
+    .btn-respuesta-unica {
+      width: 100%;
+      text-align: center;
+      padding: 1.35rem 1.2rem;
+      font-size: 1.45rem;
+      font-weight: 700;
       color: var(--texto);
       background: #f8f9fa;
-      border: 2px solid #e9ecef;
-      border-radius: 12px;
+      border: 2px solid #d6d2ff;
+      border-radius: 16px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .opcion:hover:not(:disabled) {
+    .btn-respuesta-unica:hover:not(:disabled) {
       border-color: var(--acento);
       background: #f5f3ff;
       transform: translateY(-1px);
     }
 
-    .opcion.correcta { background: var(--ok-bg); border-color: var(--ok-borde); color: #065f46; }
-    .opcion.incorrecta { background: var(--err-bg); border-color: var(--err-borde); color: #991b1b; }
+    .btn-respuesta-unica.confirmada {
+      background: var(--ok-bg);
+      border-color: var(--ok-borde);
+      color: #065f46;
+    }
+
+    .btn-respuesta-unica.agotada {
+      background: var(--err-bg);
+      border-color: var(--err-borde);
+      color: #991b1b;
+    }
+
+    .pista-lectura {
+      margin-top: 0.55rem;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--suave);
+    }
 
     .explicacion {
       min-height: 1.5rem;
@@ -233,7 +281,7 @@
       color: #495057;
       background: #f8f9fa;
       border-left: 4px solid var(--acento);
-      padding: 0.6rem 0.9rem;
+      padding: 0.65rem 0.95rem;
       border-radius: 8px;
       margin: 0.75rem 0 1.25rem;
       display: none;
@@ -272,7 +320,15 @@
   <main class="card">
     <section id="pantallaCategorias">
       <h1 class="titulo-inicio">Trivia Express · Maratón Escolar</h1>
-      <p class="subtitulo-inicio">Mínimo 100 preguntas por partida · Elige una categoría</p>
+      <p class="subtitulo-inicio">Mínimo 100 preguntas · Respuesta única en pantalla</p>
+
+      <div class="selector-tiempo" role="group" aria-label="Tiempo por pregunta">
+        <span>Cronómetro:</span>
+        <button type="button" class="btn-tiempo" data-segundos="10">10s</button>
+        <button type="button" class="btn-tiempo activo" data-segundos="15">15s</button>
+        <button type="button" class="btn-tiempo" data-segundos="20">20s</button>
+      </div>
+
       <div id="avisoFuente" class="aviso-fuente oculto"></div>
       <div id="gridCategorias" class="grid-categorias"></div>
     </section>
@@ -300,7 +356,12 @@
         </div>
       </div>
       <h2 id="pregunta"></h2>
-      <div id="opciones" class="opciones"></div>
+
+      <div id="zonaRespuesta" class="zona-respuesta">
+        <button id="btnRespuesta" class="btn-respuesta-unica" type="button"></button>
+        <div id="pistaLectura" class="pista-lectura">Toca la respuesta para marcarla como leída y sumar puntos.</div>
+      </div>
+
       <p id="explicacion" class="explicacion"></p>
 
       <div class="acciones">
@@ -311,8 +372,8 @@
   </main>
 
   <script>
-    const TIEMPO_POR_PREGUNTA = 15;
     const MARATON_MINIMO = 100;
+    let tiempoConfigurado = 15;
 
     const ARCHIVOS_CATEGORIA = {
       "Cultura general": { emoji: "🌍", archivo: "./data/cultura-general.json" },
@@ -327,52 +388,52 @@
 
     const BANCO_RESPALDO = {
       "Cultura general": [
-        { texto: "¿Cuál es el océano más grande del planeta?", opciones: ["Atlántico", "Índico", "Pacífico", "Ártico"], correcta: 2, explicacion: "El Pacífico es el océano más grande de la Tierra." },
-        { texto: "¿Cuántos días tiene un año bisiesto?", opciones: ["364", "365", "366", "367"], correcta: 2, explicacion: "Tiene 366 días porque incluye el 29 de febrero." },
-        { texto: "¿Qué color resulta al mezclar azul y amarillo?", opciones: ["Verde", "Morado", "Naranja", "Café"], correcta: 0, explicacion: "Azul + amarillo forman verde." }
+        { texto: "¿Cuál es el océano más grande del planeta?", respuesta: "Pacífico", explicacion: "El Pacífico es el océano más grande de la Tierra." },
+        { texto: "¿Cuántos días tiene un año bisiesto?", respuesta: "366 días", explicacion: "Tiene 366 días porque incluye el 29 de febrero." },
+        { texto: "¿Qué color resulta al mezclar azul y amarillo?", respuesta: "Verde", explicacion: "Azul + amarillo forman verde." }
       ],
       "Historia": [
-        { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: ["1965", "1969", "1972", "1959"], correcta: 1, explicacion: "La misión Apolo 11 llegó en julio de 1969." },
-        { texto: "¿Qué civilización construyó Machu Picchu?", opciones: ["Maya", "Azteca", "Inca", "Olmeca"], correcta: 2, explicacion: "Fue construida por el Imperio inca." },
-        { texto: "¿En qué siglo cayó el Muro de Berlín?", opciones: ["XIX", "XX", "XXI", "XVIII"], correcta: 1, explicacion: "Cayó en 1989, en el siglo XX." }
+        { texto: "¿En qué año llegó el ser humano a la Luna?", respuesta: "1969", explicacion: "La misión Apolo 11 llegó en julio de 1969." },
+        { texto: "¿Qué civilización construyó Machu Picchu?", respuesta: "Inca", explicacion: "Fue construida por el Imperio inca." },
+        { texto: "¿En qué siglo cayó el Muro de Berlín?", respuesta: "Siglo XX (1989)", explicacion: "Cayó el 9 de noviembre de 1989." }
       ],
       "Deportes": [
-        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", opciones: ["9", "10", "11", "12"], correcta: 2, explicacion: "Son 11 jugadores por equipo." },
-        { texto: "¿Cada cuántos años son los Juegos Olímpicos de verano?", opciones: ["2", "3", "4", "5"], correcta: 2, explicacion: "Se celebran cada 4 años." },
-        { texto: "¿En qué deporte se usa una raqueta y una pelota amarilla?", opciones: ["Golf", "Tenis", "Natación", "Ciclismo"], correcta: 1, explicacion: "Es característico del tenis." }
+        { texto: "¿Cuántos jugadores por equipo inician en fútbol?", respuesta: "11 jugadores", explicacion: "Son 11 jugadores por equipo." },
+        { texto: "¿Cada cuántos años son los Juegos Olímpicos de verano?", respuesta: "Cada 4 años", explicacion: "Se celebran cada 4 años." },
+        { texto: "¿En qué deporte se usa raqueta y pelota amarilla?", respuesta: "Tenis", explicacion: "Es característico del tenis." }
       ],
       "Países y capitales": [
-        { texto: "¿Cuál es la capital de Canadá?", opciones: ["Toronto", "Vancouver", "Ottawa", "Montreal"], correcta: 2, explicacion: "La capital de Canadá es Ottawa." },
-        { texto: "¿Cuál es la capital de Japón?", opciones: ["Kioto", "Osaka", "Tokio", "Nagoya"], correcta: 2, explicacion: "Tokio es la capital de Japón." },
-        { texto: "¿Cuál es la capital de Honduras?", opciones: ["San Pedro Sula", "Tegucigalpa", "La Ceiba", "Choluteca"], correcta: 1, explicacion: "Tegucigalpa es la capital de Honduras." }
+        { texto: "¿Cuál es la capital de Canadá?", respuesta: "Ottawa", explicacion: "La capital de Canadá es Ottawa." },
+        { texto: "¿Cuál es la capital de Japón?", respuesta: "Tokio", explicacion: "Tokio es la capital de Japón." },
+        { texto: "¿Cuál es la capital de Honduras?", respuesta: "Tegucigalpa", explicacion: "Tegucigalpa es la capital de Honduras." }
       ],
       "Ciencia y tecnología": [
-        { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: ["Venus", "Marte", "Júpiter", "Mercurio"], correcta: 1, explicacion: "Marte se ve rojizo por el óxido de hierro en su suelo." },
-        { texto: "¿Qué órgano bombea la sangre en el cuerpo humano?", opciones: ["Pulmones", "Corazón", "Estómago", "Cerebro"], correcta: 1, explicacion: "El corazón impulsa la sangre por todo el cuerpo." },
-        { texto: "¿Cuál es el satélite natural de la Tierra?", opciones: ["Marte", "Sol", "Luna", "Venus"], correcta: 2, explicacion: "La Luna gira alrededor de la Tierra." }
+        { texto: "¿Qué planeta es conocido como el planeta rojo?", respuesta: "Marte", explicacion: "Marte se ve rojizo por el óxido de hierro en su suelo." },
+        { texto: "¿Qué órgano bombea la sangre en el cuerpo humano?", respuesta: "Corazón", explicacion: "El corazón impulsa la sangre por todo el cuerpo." },
+        { texto: "¿Cuál es el satélite natural de la Tierra?", respuesta: "Luna", explicacion: "La Luna gira alrededor de la Tierra." }
       ],
       "Antónimos y sinónimos": [
-        { texto: "¿Cuál es un sinónimo de 'feliz'?", opciones: ["Contento", "Triste", "Enojado", "Cansado"], correcta: 0, explicacion: "Contento significa lo mismo que feliz." },
-        { texto: "¿Cuál es el antónimo de 'grande'?", opciones: ["Enorme", "Pequeño", "Alto", "Ancho"], correcta: 1, explicacion: "Pequeño es lo contrario de grande." },
-        { texto: "¿Cuál es un sinónimo de 'rápido'?", opciones: ["Lento", "Veloz", "Pesado", "Oscuro"], correcta: 1, explicacion: "Veloz significa rápido." },
-        { texto: "¿Cuál es el antónimo de 'frío'?", opciones: ["Helado", "Caliente", "Húmedo", "Suave"], correcta: 1, explicacion: "Caliente es lo opuesto a frío." },
-        { texto: "¿Cuál es un sinónimo de 'empezar'?", opciones: ["Terminar", "Iniciar", "Cerrar", "Olvidar"], correcta: 1, explicacion: "Iniciar es sinónimo de empezar." },
-        { texto: "¿Cuál es el antónimo de 'subir'?", opciones: ["Elevar", "Bajar", "Trepar", "Saltar"], correcta: 1, explicacion: "Bajar es lo contrario de subir." }
+        { texto: "Sinónimo de 'feliz'", respuesta: "Contento", explicacion: "Contento significa lo mismo que feliz." },
+        { texto: "Antónimo de 'grande'", respuesta: "Pequeño", explicacion: "Pequeño es lo contrario de grande." },
+        { texto: "Sinónimo de 'rápido'", respuesta: "Veloz", explicacion: "Veloz significa rápido." },
+        { texto: "Antónimo de 'frío'", respuesta: "Caliente", explicacion: "Caliente es lo opuesto a frío." },
+        { texto: "Sinónimo de 'empezar'", respuesta: "Iniciar", explicacion: "Iniciar es sinónimo de empezar." },
+        { texto: "Antónimo de 'subir'", respuesta: "Bajar", explicacion: "Bajar es lo contrario de subir." }
       ],
       "Biblia": [
-        { texto: "¿Quién construyó el arca para salvar a los animales del diluvio?", opciones: ["Moisés", "Noé", "David", "Abraham"], correcta: 1, explicacion: "Dios le pidió a Noé construir el arca (Génesis 6)." },
-        { texto: "¿En qué ciudad nació Jesús?", opciones: ["Nazaret", "Belén", "Jerusalén", "Caná"], correcta: 1, explicacion: "Jesús nació en Belén (Lucas 2)." },
-        { texto: "¿Quién venció al gigante Goliat con una honda y una piedra?", opciones: ["Saúl", "Salomón", "David", "Sansón"], correcta: 2, explicacion: "David confió en Dios y venció a Goliat (1 Samuel 17)." },
-        { texto: "¿Cuántos libros tiene el Nuevo Testamento?", opciones: ["27", "39", "66", "12"], correcta: 0, explicacion: "El Nuevo Testamento tiene 27 libros." },
-        { texto: "¿Quién abrió el Mar Rojo guiando al pueblo de Israel?", opciones: ["Josué", "Moisés", "Elías", "Pedro"], correcta: 1, explicacion: "Moisés guio al pueblo fuera de Egipto (Éxodo 14)." },
-        { texto: "¿Cuál es el primer libro de la Biblia?", opciones: ["Éxodo", "Génesis", "Salmos", "Mateo"], correcta: 1, explicacion: "Génesis relata la creación y los inicios." }
+        { texto: "¿Quién construyó el arca para salvar a los animales?", respuesta: "Noé", explicacion: "Dios le pidió a Noé construir el arca (Génesis 6)." },
+        { texto: "¿En qué ciudad nació Jesús?", respuesta: "Belén", explicacion: "Jesús nació en Belén (Lucas 2)." },
+        { texto: "¿Quién venció al gigante Goliat?", respuesta: "David", explicacion: "David venció a Goliat con una honda (1 Samuel 17)." },
+        { texto: "¿Cuántos libros tiene el Nuevo Testamento?", respuesta: "27 libros", explicacion: "El Nuevo Testamento tiene 27 libros." },
+        { texto: "¿Quién abrió el Mar Rojo?", respuesta: "Moisés", explicacion: "Moisés guio al pueblo fuera de Egipto (Éxodo 14)." },
+        { texto: "¿Cuál es el primer libro de la Biblia?", respuesta: "Génesis", explicacion: "Génesis relata la creación y los inicios." }
       ]
     };
 
     const cacheJSON = new Map();
     let preguntasMaraton = [];
     let indice = 0, puntaje = 0, racha = 0, respondido = false, pausado = false;
-    let tiempo = TIEMPO_POR_PREGUNTA, intervalo = null;
+    let tiempo = tiempoConfigurado, intervalo = null;
 
     const $pantallaCategorias = document.getElementById("pantallaCategorias");
     const $pantallaJuego = document.getElementById("pantallaJuego");
@@ -382,7 +443,9 @@
     const $fuenteTag = document.getElementById("fuenteTag");
     const $repasoTag = document.getElementById("repasoTag");
     const $pregunta = document.getElementById("pregunta");
-    const $opciones = document.getElementById("opciones");
+    const $zonaRespuesta = document.getElementById("zonaRespuesta");
+    const $btnRespuesta = document.getElementById("btnRespuesta");
+    const $pistaLectura = document.getElementById("pistaLectura");
     const $puntaje = document.getElementById("puntaje");
     const $racha = document.getElementById("racha");
     const $num = document.getElementById("num");
@@ -393,6 +456,15 @@
     const $timer = document.getElementById("timer");
     const $btnPausa = document.getElementById("btnPausa");
     const $barra = document.getElementById("barra");
+
+    document.querySelectorAll(".btn-tiempo").forEach((btn) => {
+      btn.onclick = () => {
+        tiempoConfigurado = Number(btn.dataset.segundos);
+        document.querySelectorAll(".btn-tiempo").forEach((b) => {
+          b.classList.toggle("activo", b === btn);
+        });
+      };
+    });
 
     function normalizarTexto(txt) {
       return String(txt)
@@ -416,21 +488,7 @@
       return copia;
     }
 
-    function opcionesUnicas(correcta, generadorDistractor) {
-      const set = new Set([correcta]);
-      let intentos = 0;
-      while (set.size < 4 && intentos < 100) {
-        intentos++;
-        const distractor = generadorDistractor(correcta);
-        if (distractor !== correcta && distractor !== "" && distractor >= 0) {
-          set.add(distractor);
-        }
-      }
-      const lista = barajar([...set]);
-      return { opciones: lista, correcta: lista.indexOf(correcta) };
-    }
-
-    // Matemáticas escolares: sin X ni porcentajes
+    // Matemáticas escolares: sin X ni porcentajes, respuesta única
     function generarMatematicasEscolares(cantidad = 100) {
       const vistas = new Set();
       const banco = [];
@@ -442,88 +500,37 @@
         let item = null;
 
         if (tipo === 0) {
-          // Suma
           const a = randInt(10, 199);
           const b = randInt(5, 149);
           const res = a + b;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-15, 15));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es ${a} + ${b}?`,
-            opciones,
-            correcta,
-            explicacion: `${a} + ${b} = ${res}.`
-          };
+          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} + ${b}?`, respuesta: String(res), explicacion: `${a} + ${b} = ${res}.` };
         } else if (tipo === 1) {
-          // Resta sin negativos
           const b = randInt(5, 95);
           const a = b + randInt(10, 150);
           const res = a - b;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-12, 12));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es ${a} - ${b}?`,
-            opciones,
-            correcta,
-            explicacion: `${a} - ${b} = ${res}.`
-          };
+          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} - ${b}?`, respuesta: String(res), explicacion: `${a} - ${b} = ${res}.` };
         } else if (tipo === 2) {
-          // Tablas de multiplicar
           const a = randInt(2, 12);
           const b = randInt(2, 12);
           const res = a * b;
-          const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-12, 12));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es ${a} × ${b}?`,
-            opciones,
-            correcta,
-            explicacion: `${a} × ${b} = ${res}.`
-          };
+          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${a} × ${b}?`, respuesta: String(res), explicacion: `${a} × ${b} = ${res}.` };
         } else if (tipo === 3) {
-          // División exacta
           const divisor = randInt(2, 12);
           const cociente = randInt(2, 15);
           const dividendo = divisor * cociente;
-          const { opciones, correcta } = opcionesUnicas(cociente, (c) => c + randInt(-4, 4));
-          item = {
-            categoria: "Matemáticas",
-            texto: `¿Cuánto es ${dividendo} ÷ ${divisor}?`,
-            opciones,
-            correcta,
-            explicacion: `${dividendo} ÷ ${divisor} = ${cociente}.`
-          };
+          item = { categoria: "Matemáticas", texto: `¿Cuánto es ${dividendo} ÷ ${divisor}?`, respuesta: String(cociente), explicacion: `${dividendo} ÷ ${divisor} = ${cociente}.` };
+        } else if (randInt(0, 1) === 0) {
+          const n = randInt(6, 90);
+          const res = n * 2;
+          item = { categoria: "Matemáticas", texto: `¿Cuánto es el doble de ${n}?`, respuesta: String(res), explicacion: `El doble de ${n} es ${res}.` };
         } else {
-          // Doble o mitad
-          if (randInt(0, 1) === 0) {
-            const n = randInt(6, 90);
-            const res = n * 2;
-            const { opciones, correcta } = opcionesUnicas(res, (c) => c + randInt(-14, 14));
-            item = {
-              categoria: "Matemáticas",
-              texto: `¿Cuál es el doble de ${n}?`,
-              opciones,
-              correcta,
-              explicacion: `El doble de ${n} es ${res}.`
-            };
-          } else {
-            const mitad = randInt(5, 75);
-            const n = mitad * 2;
-            const { opciones, correcta } = opcionesUnicas(mitad, (c) => c + randInt(-8, 8));
-            item = {
-              categoria: "Matemáticas",
-              texto: `¿Cuál es la mitad de ${n}?`,
-              opciones,
-              correcta,
-              explicacion: `La mitad de ${n} es ${mitad}.`
-            };
-          }
+          const mitad = randInt(5, 75);
+          const n = mitad * 2;
+          item = { categoria: "Matemáticas", texto: `¿Cuál es la mitad de ${n}?`, respuesta: String(mitad), explicacion: `La mitad de ${n} es ${mitad}.` };
         }
 
-        if (!item || item.opciones.length < 4) continue;
         const clave = normalizarTexto(item.texto);
         if (vistas.has(clave)) continue;
-
         vistas.add(clave);
         banco.push(item);
       }
@@ -531,16 +538,21 @@
       return banco;
     }
 
+    function extraerRespuesta(item) {
+      if (typeof item.respuesta === "string" && item.respuesta.trim()) return item.respuesta.trim();
+      if (Array.isArray(item.opciones) && typeof item.correcta === "number") {
+        return String(item.opciones[item.correcta] ?? "");
+      }
+      return "";
+    }
+
     function prepararPregunta(item, categoria, origen, esRepaso = false) {
-      const pares = item.opciones.map((texto, idx) => ({ texto, esCorrecta: idx === item.correcta }));
-      const mezcladas = barajar(pares);
       return {
         categoria: item.categoria || categoria,
         origen,
         esRepaso,
         texto: item.texto,
-        opciones: mezcladas.map((o) => o.texto),
-        correcta: mezcladas.findIndex((o) => o.esCorrecta),
+        respuesta: extraerRespuesta(item),
         explicacion: item.explicacion || ""
       };
     }
@@ -555,9 +567,7 @@
         const data = await resp.json();
         const lista = Array.isArray(data) ? data : data.preguntas;
         if (!Array.isArray(lista) || lista.length === 0) throw new Error("JSON vacío");
-        if (catId === "Matemáticas" && lista.length < MARATON_MINIMO) {
-          throw new Error("Insuficientes en JSON");
-        }
+        if (catId === "Matemáticas" && lista.length < MARATON_MINIMO) throw new Error("Insuficientes");
         const resultado = { items: lista, origen: "JSON" };
         cacheJSON.set(catId, resultado);
         return resultado;
@@ -638,6 +648,7 @@
       $puntaje.textContent = "0";
       $racha.textContent = "0";
       $total.textContent = String(preguntasMaraton.length);
+      $zonaRespuesta.classList.remove("oculto");
       $siguiente.style.display = "inline-block";
 
       $pantallaCategorias.classList.add("oculto");
@@ -690,11 +701,11 @@
       racha = 0;
       $racha.textContent = "0";
       $btnPausa.disabled = true;
+      $btnRespuesta.disabled = true;
+      $btnRespuesta.classList.add("agotada");
+      $pistaLectura.textContent = "Se acabó el tiempo.";
+
       const actual = preguntasMaraton[indice];
-      [...$opciones.children].forEach((b, i) => {
-        b.disabled = true;
-        if (i === actual.correcta) b.classList.add("correcta");
-      });
       $explicacion.textContent = `Tiempo agotado. ${actual.explicacion}`;
       $explicacion.classList.add("visible");
       $siguiente.disabled = false;
@@ -703,8 +714,11 @@
     function renderPregunta() {
       respondido = false;
       pausado = false;
-      tiempo = TIEMPO_POR_PREGUNTA;
-      $opciones.classList.remove("pausado");
+      tiempo = tiempoConfigurado;
+
+      $zonaRespuesta.classList.remove("pausado");
+      $btnRespuesta.disabled = false;
+      $btnRespuesta.classList.remove("confirmada", "agotada");
       $btnPausa.textContent = "Pausar";
       $btnPausa.disabled = false;
       $siguiente.disabled = true;
@@ -718,47 +732,34 @@
       $fuenteTag.textContent = actual.origen;
       $repasoTag.classList.toggle("oculto", !actual.esRepaso);
       $pregunta.textContent = actual.texto;
-      $opciones.innerHTML = "";
-
-      actual.opciones.forEach((txt, i) => {
-        const btn = document.createElement("button");
-        btn.className = "opcion";
-        btn.textContent = txt;
-        btn.onclick = () => evaluar(i, btn);
-        $opciones.appendChild(btn);
-      });
+      $btnRespuesta.textContent = actual.respuesta;
+      $pistaLectura.textContent = "Toca la respuesta para marcarla como leída y sumar puntos.";
 
       actualizarTimerUI();
       iniciarCronometro();
     }
 
-    function evaluar(seleccion, btn) {
+    $btnRespuesta.onclick = () => {
       if (respondido || pausado) return;
       respondido = true;
       detenerCronometro();
       $btnPausa.disabled = true;
+      $btnRespuesta.disabled = true;
+      $btnRespuesta.classList.add("confirmada");
+      $pistaLectura.textContent = "Respuesta confirmada.";
+
+      racha++;
+      puntaje += 10 + tiempo + Math.min(racha * 2, 20);
+      $puntaje.textContent = String(puntaje);
+      $racha.textContent = String(racha);
 
       const actual = preguntasMaraton[indice];
-      [...$opciones.children].forEach((b, i) => {
-        b.disabled = true;
-        if (i === actual.correcta) b.classList.add("correcta");
-      });
-
-      if (seleccion === actual.correcta) {
-        racha++;
-        puntaje += 10 + tiempo + Math.min(racha * 2, 20);
-        $puntaje.textContent = String(puntaje);
-        $racha.textContent = String(racha);
-      } else {
-        racha = 0;
-        $racha.textContent = "0";
-        btn.classList.add("incorrecta");
+      if (actual.explicacion) {
+        $explicacion.textContent = actual.explicacion;
+        $explicacion.classList.add("visible");
       }
-
-      $explicacion.textContent = actual.explicacion;
-      $explicacion.classList.add("visible");
       $siguiente.disabled = false;
-    }
+    };
 
     function volverAlMenu() {
       detenerCronometro();
@@ -770,7 +771,7 @@
       if (respondido) return;
       pausado = !pausado;
       $btnPausa.textContent = pausado ? "Reanudar" : "Pausar";
-      $opciones.classList.toggle("pausado", pausado);
+      $zonaRespuesta.classList.toggle("pausado", pausado);
     };
 
     $btnVolver.onclick = volverAlMenu;
@@ -785,12 +786,7 @@
         $repasoTag.classList.add("oculto");
         $etiquetaCat.textContent = "Maratón completada";
         $pregunta.textContent = `¡Terminaste ${preguntasMaraton.length} preguntas! Puntaje final: ${puntaje}`;
-        $opciones.innerHTML = "";
-        const btnOtra = document.createElement("button");
-        btnOtra.className = "btn-primario";
-        btnOtra.textContent = "Elegir otra categoría";
-        btnOtra.onclick = volverAlMenu;
-        $opciones.appendChild(btnOtra);
+        $zonaRespuesta.classList.add("oculto");
         $explicacion.classList.remove("visible");
         $siguiente.style.display = "none";
       }
